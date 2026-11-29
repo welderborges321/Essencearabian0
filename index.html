@@ -890,7 +890,7 @@ textarea.search {
       <main>
         <!-- Aba 0: Catálogo (busca, filtros e cards — preenchidos pelo JavaScript) -->
         <section class="tab on" id="t0">
-          <input class="search" id="q" type="search" placeholder="🔍 Buscar perfume ou marca…" />
+          <input class="search" id="q" type="search" placeholder="🔍 Buscar perfume, marca ou nota…" />
           <div class="chips" id="chips"></div>
           <div class="grid" id="grid"></div>
         </section>
@@ -1130,168 +1130,194 @@ function frasco(cor) {
 /* =====================================================================
    LÓGICA DO APP — não precisa mexer daqui para baixo.
    Organização:  1 Utilitários · 2 Estado · 3 Avisos e abas · 4 Catálogo
-                 5 Gaveta do perfume · 6 Carrinho · 7 Frete e entrega
-                 8 Finalizar pedido · 9 Tela do carrinho · 10 Avaliações
-                 11 Teclado · 12 Início
+                 5 Gaveta do perfume · 6 Carrinho e armazenamento
+                 7 Frete e entrega · 8 Finalizar pedido · 9 Tela do carrinho
+                 10 Avaliações · 11 Teclado · 12 Início
+   Regra de segurança: todo texto que entra no HTML passa por esc(); todo texto
+   digitado ou lido do aparelho passa por limpa() antes de ser guardado ou enviado.
    ===================================================================== */
+"use strict";
 
 /* ---------- 1. UTILITÁRIOS ---------- */
 const $ = (id) => document.getElementById(id);
+const $$ = (seletor, raiz = document) => raiz.querySelectorAll(seletor);
 const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-/* Segurança: tudo que vem do usuário ou do armazenamento passa por esc() antes de entrar
-   no HTML, e por limpa() antes de ser guardado ou enviado. */
+/** Escapa texto para uso seguro dentro de HTML (inclusive em atributos). */
 const esc = (s) =>
   String(s ?? "").replace(
     /[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
   );
+
+/** Remove caracteres de controle e < >, tira espaços das pontas e corta em n caracteres. */
 const limpa = (s, n) =>
   String(s ?? "")
     .replace(/[\u0000-\u001f\u007f<>]/g, "")
     .trim()
     .slice(0, n);
 
-/* Fotos: "asad" -> imagem embutida em FOTOS (final do arquivo); qualquer outro texto
-   (link https://... ou ilustração frasco()) é usado como está. */
+/** Minúsculas e sem acentos: "Âmbar" -> "ambar". Usado na busca. */
+const normaliza = (s) =>
+  String(s ?? "")
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase();
+
+const soDigitos = (s) => String(s ?? "").replace(/\D/g, "");
+
+/** "asad" -> foto embutida em FOTOS; qualquer outro valor (link https:// ou frasco()) é usado como está. */
 const foto = (chave) => FOTOS[chave] || chave;
 
-/* "5541998498370" -> "(41) 99849-8370" (usado nos avisos). Se o formato for outro, mostra o número puro. */
-const WHATSAPP_EXIBIDO =
-  WHATSAPP_NUMERO.length === 13
-    ? `(${WHATSAPP_NUMERO.slice(2, 4)}) ${WHATSAPP_NUMERO.slice(4, 9)}-${WHATSAPP_NUMERO.slice(9)}`
-    : WHATSAPP_NUMERO;
+/** Busca rápida de produto pelo id (montada uma vez, a lista de produtos não muda com o app aberto). */
+const PRODUTO_POR_ID = new Map(produtos.map((p) => [p.id, p]));
+const produto = (id) => PRODUTO_POR_ID.get(id);
 
 const marcaVolume = (p) => [p.marca, p.volume].filter(Boolean).join(" · ");
 
+const linkWhatsApp = (texto) => `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
+const LINK_INSTAGRAM = `https://ig.me/m/${INSTAGRAM_USUARIO}`;
+
 /* ---------- 2. ESTADO (o que o app guarda enquanto está aberto) ---------- */
 const QTD_MAX = 20; // limite de unidades por perfume
+const TOAST_MS = 2600; // tempo que o aviso fica na tela
+const VIACEP_TIMEOUT_MS = 4000; // tempo máximo esperando o ViaCEP
+const AVALIACAO_MAX = { nome: 60, texto: 1000 }; // tamanho máximo da avaliação enviada
 const CHAVE_CARRINHO = "ae_cart2"; // armazenamento no aparelho: itens do carrinho
 const CHAVE_DADOS = "ae_dados"; // armazenamento no aparelho: dados de entrega (só se a pessoa permitir)
 
-/* Dados de entrega: ficam SOMENTE neste aparelho (localStorage), só se a pessoa marcar a caixa. */
-const CAMPOS = { nome: 60, rua: 80, numero: 10, comp: 40, bairro: 50, cidade: 50 }; // tamanho máximo
-const ROT = {
-  nome: "seu nome",
-  rua: "a rua",
-  numero: "o número",
-  bairro: "o bairro",
-  cidade: "a cidade",
-};
+/* Dados de entrega: tamanho máximo de cada campo e como pedir o que falta. */
+const CAMPOS = { nome: 60, rua: 80, numero: 10, comp: 40, bairro: 50, cidade: 50 };
+const OBRIGATORIOS = { nome: "seu nome", rua: "a rua", numero: "o número", bairro: "o bairro", cidade: "a cidade" };
 const dadosVazios = () => ({ nome: "", rua: "", numero: "", comp: "", bairro: "", cidade: "" });
 
-let cat = "Todos"; // categoria selecionada no catálogo
-let atual = null; // perfume aberto na gaveta
-let qtd = 1; // quantidade escolhida na gaveta
-let pag = "Pix"; // forma de pagamento
-let carrinho = []; // [{ id, q }]
-let frete = null; // { cep, r } depois de calcular o frete
-let cepTxt = ""; // CEP digitado
-let nota = 5; // estrelas da avaliação
-let dados = dadosVazios();
-let lembrar = false; // a pessoa permitiu salvar os dados neste aparelho?
+const estado = {
+  categoria: "Todos", // filtro do catálogo
+  atual: null, // perfume aberto na gaveta
+  qtd: 1, // quantidade escolhida na gaveta
+  pagamento: "Pix",
+  carrinho: [], // [{ id, q }]
+  frete: null, // { cep: "85851-000", r: região } depois de calcular
+  cepTxt: "", // CEP como está no campo
+  nota: 5, // estrelas da avaliação
+  dados: dadosVazios(),
+  lembrar: false, // a pessoa permitiu salvar os dados neste aparelho?
+  focoAntesDaGaveta: null, // para devolver o foco do teclado ao fechar
+};
 
 /* ---------- 3. AVISOS E ABAS ---------- */
-function toast(t) {
+let toastTimer = 0;
+function toast(texto) {
   const e = $("toast");
-  e.textContent = t;
+  e.textContent = texto;
   e.classList.add("on");
-  setTimeout(() => e.classList.remove("on"), 2600);
+  clearTimeout(toastTimer); // um aviso novo não some antes do tempo por causa do anterior
+  toastTimer = setTimeout(() => e.classList.remove("on"), TOAST_MS);
 }
 
-const irTab = (n) => document.querySelectorAll("nav button")[n].click();
+const irTab = (n) => $$("nav button")[n].click();
 
 function ligarAbas() {
-  document.querySelectorAll("nav button").forEach((b) => {
+  const botoes = $$("nav button");
+  botoes.forEach((b) => {
     b.onclick = () => {
-      document.querySelectorAll("nav button").forEach((x) => x.classList.toggle("on", x === b));
-      document
-        .querySelectorAll(".tab")
-        .forEach((t, i) => t.classList.toggle("on", i == b.dataset.t));
+      botoes.forEach((x) => x.classList.toggle("on", x === b));
+      $$(".tab").forEach((t, i) => t.classList.toggle("on", String(i) === b.dataset.t));
       document.querySelector("main").scrollTop = 0;
     };
   });
 }
 
 /* ---------- 4. CATÁLOGO ---------- */
-function chips() {
-  const cats = ["Todos", ...new Set(produtos.map((p) => p.categoria))];
-  $("chips").innerHTML = cats
+function renderChips() {
+  const categorias = ["Todos", ...new Set(produtos.map((p) => p.categoria))];
+  $("chips").innerHTML = categorias
     .map(
       (c) =>
-        `<div class="chip ${c === cat ? "on" : ""}" role="button" tabindex="0" data-c="${esc(c)}">${esc(c)}</div>`,
+        `<div class="chip ${c === estado.categoria ? "on" : ""}" role="button" tabindex="0" data-c="${esc(c)}">${esc(c)}</div>`,
     )
     .join("");
-  $("chips")
-    .querySelectorAll(".chip")
-    .forEach((e) => {
-      e.onclick = () => {
-        cat = e.dataset.c;
-        chips();
-        lista();
-      };
-    });
 }
 
 const cardHTML = (p) =>
-  `<div class="card" role="button" tabindex="0" aria-label="${esc(p.nome)}, ${brl(p.preco)}" data-id="${p.id}"><img src="${foto(p.imagem)}" alt="${p.nome}" loading="lazy"><div><small>${marcaVolume(p)}</small><b>${p.nome}</b><span class="price">${brl(p.preco)}</span></div></div>`;
+  `<div class="card" role="button" tabindex="0" aria-label="${esc(p.nome)}, ${brl(p.preco)}" data-id="${p.id}"><img src="${esc(foto(p.imagem))}" alt="${esc(p.nome)}" loading="lazy"><div><small>${esc(marcaVolume(p))}</small><b>${esc(p.nome)}</b><span class="price">${brl(p.preco)}</span></div></div>`;
 
-function lista() {
-  const q = $("q").value.trim().toLowerCase();
-  const r = produtos.filter(
+/** Tudo que a busca considera: nome, marca e notas olfativas (sem acento, minúsculas). */
+const textoDeBusca = (p) =>
+  normaliza([p.nome, p.marca, p.notasPrincipais, p.notasTopo, p.notasCoracao, p.notasFundo].join(" "));
+
+function renderLista() {
+  const busca = normaliza($("q").value.trim());
+  const visiveis = produtos.filter(
     (p) =>
-      (cat === "Todos" || p.categoria === cat) &&
-      (p.nome + " " + p.marca).toLowerCase().includes(q),
+      (estado.categoria === "Todos" || p.categoria === estado.categoria) &&
+      textoDeBusca(p).includes(busca),
   );
-  $("grid").innerHTML = r.length
-    ? r.map((p) => cardHTML(p)).join("")
+  $("grid").innerHTML = visiveis.length
+    ? visiveis.map(cardHTML).join("")
     : `<p class="empty">Nenhum perfume encontrado.</p>`;
-  $("grid")
-    .querySelectorAll(".card")
-    .forEach((c) => {
-      c.onclick = () => abrir(+c.dataset.id);
-    });
+}
+
+function ligarCatalogo() {
+  $("q").oninput = renderLista;
+  $("chips").onclick = (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    estado.categoria = chip.dataset.c;
+    renderChips();
+    renderLista();
+  };
+  $("grid").onclick = (e) => {
+    const card = e.target.closest(".card");
+    if (card) abrirGaveta(Number(card.dataset.id));
+  };
 }
 
 /* ---------- 5. GAVETA DO PERFUME (detalhes, galeria de fotos, quantidade) ---------- */
+const LEGENDAS = ["Apresentação", "Notas olfativas"];
 
-/* Monta o HTML da gaveta. gal = lista de fotos; lbl = legenda de cada foto. */
-function gavetaHTML(p, gal, lbl) {
-  const slides = gal
-    .map(
-      (src, k) =>
-        `<div class="sl ${k ? "ct" : ""}" data-z="${k}"><img src="${src}" alt="${p.nome} — ${lbl[k] || ""}"><span class="cap">${lbl[k] || ""}</span></div>`,
-    )
+const secao = (titulo, conteudo) => `<div class="sec"><h4>${titulo}</h4>${conteudo}</div>`;
+
+/** Monta o HTML da gaveta. fotos = lista de imagens (src) da galeria. */
+function gavetaHTML(p, fotos) {
+  const slides = fotos
+    .map((src, k) => {
+      const legenda = LEGENDAS[k] || "";
+      return `<div class="sl ${k ? "ct" : ""}" data-z="${k}"><img src="${esc(src)}" alt="${esc(p.nome)} — ${legenda}"><span class="cap">${legenda}</span></div>`;
+    })
     .join("");
-  const setas =
-    gal.length > 1
-      ? `<button class="ar l" id="gl" aria-label="Foto anterior">‹</button><button class="ar r" id="gr" aria-label="Próxima foto">›</button>`
-      : "";
-  const pontos =
-    gal.length > 1
-      ? `<div class="dots" id="dots">${gal.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>`
-      : "";
+  const variasFotos = fotos.length > 1;
+  const setas = variasFotos
+    ? `<button class="ar l" id="gl" aria-label="Foto anterior">‹</button><button class="ar r" id="gr" aria-label="Próxima foto">›</button>`
+    : "";
+  const pontos = variasFotos
+    ? `<div class="dots" id="dots">${fotos.map((_, k) => `<i class="${k ? "" : "on"}"></i>`).join("")}</div>`
+    : "";
   const notas = p.notasPrincipais
-    ? `<div class="sec"><h4>Notas principais</h4><div class="nt">${p.notasPrincipais
-        .split(",")
-        .map((n) => `<span>${esc(n.trim())}</span>`)
-        .join("")}</div></div>`
+    ? secao(
+        "Notas principais",
+        `<div class="nt">${p.notasPrincipais
+          .split(",")
+          .map((n) => `<span>${esc(n.trim())}</span>`)
+          .join("")}</div>`,
+      )
     : "";
   const piramide = p.notasTopo
-    ? `<div class="sec"><h4>Pirâmide olfativa</h4><div class="pyr"><div><b>Notas de topo</b>${p.notasTopo}</div><div><b>Notas de coração</b>${p.notasCoracao}</div><div><b>Notas de fundo</b>${p.notasFundo}</div></div></div>`
+    ? secao(
+        "Pirâmide olfativa",
+        `<div class="pyr"><div><b>Notas de topo</b>${esc(p.notasTopo)}</div><div><b>Notas de coração</b>${esc(p.notasCoracao)}</div><div><b>Notas de fundo</b>${esc(p.notasFundo)}</div></div>`,
+      )
     : "";
-  const ocasioes = p.ocasioesUso
-    ? `<div class="sec"><h4>Ocasiões de uso</h4><p class="info">${p.ocasioesUso}</p></div>`
-    : "";
+  const ocasioes = p.ocasioesUso ? secao("Ocasiões de uso", `<p class="info">${esc(p.ocasioesUso)}</p>`) : "";
   const fixacao = p.fixacaoProjecao
-    ? `<div class="sec"><h4>Fixação e projeção</h4><p class="info">${p.fixacaoProjecao}</p></div>`
+    ? secao("Fixação e projeção", `<p class="info">${esc(p.fixacaoProjecao)}</p>`)
     : "";
 
   return `<div class="grab"></div>
   <div class="galw"><div class="gal" id="gal">${slides}</div>${setas}</div>
   ${pontos}
   <p class="hintz">Toque na foto para ampliar</p>
-  <div class="ttl"><div><small>${marcaVolume(p)}</small><h3>${p.nome}</h3></div><span class="price" style="font-size:22px">${brl(p.preco)}</span></div>
+  <div class="ttl"><div><small>${esc(marcaVolume(p))}</small><h3>${esc(p.nome)}</h3></div><span class="price" style="font-size:22px">${brl(p.preco)}</span></div>
   ${notas}
   ${piramide}
   ${ocasioes}
@@ -1302,273 +1328,329 @@ function gavetaHTML(p, gal, lbl) {
   <button class="btn outline" id="bx">Continuar comprando</button>`;
 }
 
-function abrir(id) {
-  atual = produtos.find((p) => p.id === id);
-  qtd = 1;
-  const p = atual;
-  const gal = [p.imagem, p.imagemNotas].filter(Boolean).map(foto);
-  const lbl = ["Apresentação", "Notas olfativas"];
-  $("sheet").innerHTML = gavetaHTML(p, gal, lbl);
-  total();
+function abrirGaveta(id) {
+  const p = produto(id);
+  if (!p) return;
+  estado.atual = p;
+  estado.qtd = 1;
+  estado.focoAntesDaGaveta = document.activeElement;
+  const fotos = [p.imagem, p.imagemNotas].filter(Boolean).map(foto);
+  const sheet = $("sheet");
+  sheet.innerHTML = gavetaHTML(p, fotos);
+  atualizarTotalGaveta();
 
-  // quantidade e botões
-  $("mn").onclick = () => {
-    if (qtd > 1) {
-      qtd--;
-      total();
-    }
-  };
-  $("pl").onclick = () => {
-    if (qtd < QTD_MAX) {
-      qtd++;
-      total();
-    }
-  };
-  $("ba").onclick = addCarrinho;
-  $("bx").onclick = fechar;
+  $("mn").onclick = () => mudarQtdGaveta(-1);
+  $("pl").onclick = () => mudarQtdGaveta(+1);
+  $("ba").onclick = adicionarAoCarrinho;
+  $("bx").onclick = fecharGaveta;
+  ligarGaleria(fotos);
 
-  // galeria: pontinhos acompanham a rolagem; setas e toque na foto (ampliar)
-  const g = $("gal");
-  const pos = () => Math.round(g.scrollLeft / g.clientWidth);
-  const ir = (k) => g.scrollTo({ left: k * g.clientWidth, behavior: "smooth" });
-  g.onscroll = () =>
-    document.querySelectorAll("#dots i").forEach((d, k) => d.classList.toggle("on", k === pos()));
-  if ($("gl")) {
-    $("gl").onclick = () => ir(Math.max(0, pos() - 1));
-    $("gr").onclick = () => ir(Math.min(gal.length - 1, pos() + 1));
-  }
-  g.querySelectorAll(".sl").forEach((e) => {
-    e.onclick = () => zoom(gal[+e.dataset.z]);
-  });
-
-  // abre a gaveta e leva o foco do teclado para ela
   $("ov").classList.add("on");
-  $("sheet").classList.add("on");
-  $("sheet").scrollTop = 0;
-  $("sheet").setAttribute("tabindex", "-1");
-  $("sheet").focus({ preventScroll: true });
+  sheet.classList.add("on");
+  sheet.scrollTop = 0;
+  sheet.setAttribute("tabindex", "-1");
+  sheet.focus({ preventScroll: true });
+
+  // registra a gaveta no histórico: o botão "voltar" do celular fecha a gaveta em vez de sair do site
+  if (!history.state?.gaveta) {
+    try {
+      history.pushState({ gaveta: true }, "");
+    } catch {
+      /* navegador não deixou: a gaveta continua fechando pelos botões */
+    }
+  }
 }
 
-function total() {
-  $("qv").textContent = qtd;
-  $("tt").textContent = brl(atual.preco * qtd);
+/** Galeria: pontinhos acompanham a rolagem; setas trocam a foto; toque amplia. */
+function ligarGaleria(fotos) {
+  const g = $("gal");
+  const posicao = () => Math.round(g.scrollLeft / g.clientWidth);
+  const irPara = (k) => g.scrollTo({ left: k * g.clientWidth, behavior: "smooth" });
+  g.onscroll = () => $$("#dots i").forEach((d, k) => d.classList.toggle("on", k === posicao()));
+  if ($("gl")) {
+    $("gl").onclick = () => irPara(Math.max(0, posicao() - 1));
+    $("gr").onclick = () => irPara(Math.min(fotos.length - 1, posicao() + 1));
+  }
+  g.onclick = (e) => {
+    const slide = e.target.closest(".sl");
+    if (slide) ampliarFoto(fotos[Number(slide.dataset.z)]);
+  };
 }
 
-function fechar() {
+function mudarQtdGaveta(delta) {
+  estado.qtd = Math.min(QTD_MAX, Math.max(1, estado.qtd + delta));
+  atualizarTotalGaveta();
+}
+
+function atualizarTotalGaveta() {
+  $("qv").textContent = estado.qtd;
+  $("tt").textContent = brl(estado.atual.preco * estado.qtd);
+}
+
+/** Fecha a gaveta. Se ela está no histórico, volta uma página e o "voltar" (popstate) fecha de fato. */
+function fecharGaveta() {
+  if (history.state?.gaveta) history.back();
+  else fecharGavetaAgora();
+}
+
+function fecharGavetaAgora() {
   $("ov").classList.remove("on");
   $("sheet").classList.remove("on");
+  const anterior = estado.focoAntesDaGaveta;
+  if (anterior && document.contains(anterior)) anterior.focus({ preventScroll: true });
 }
 
-function zoom(src) {
+function ampliarFoto(src) {
   $("lb").querySelector("img").src = src;
   $("lb").classList.add("on");
 }
 
-/* ---------- 6. CARRINHO ---------- */
-const subtotal = () =>
-  carrinho.reduce((t, i) => t + produtos.find((p) => p.id === i.id).preco * i.q, 0);
-const pesoItem = (p) => p.peso || PESO_MEDIO_G;
+const fecharFoto = () => $("lb").classList.remove("on");
+
+/* ---------- 6. CARRINHO E ARMAZENAMENTO NO APARELHO ---------- */
+const quantidadeTotal = () => estado.carrinho.reduce((t, i) => t + i.q, 0);
+const subtotal = () => estado.carrinho.reduce((t, i) => t + produto(i.id).preco * i.q, 0);
 const pesoPedido = () =>
-  carrinho.reduce((t, i) => t + pesoItem(produtos.find((p) => p.id === i.id)) * i.q, 0) +
-  EMBALAGEM_G;
+  estado.carrinho.reduce((t, i) => t + (produto(i.id).peso || PESO_MEDIO_G) * i.q, 0) + EMBALAGEM_G;
 const pesoTxt = () => (pesoPedido() / 1000).toFixed(2).replace(".", ",") + " kg";
 
-/* Quanto o peso multiplica o valor base da região (faixas em FRETE_FAIXAS_PESO). */
-function multiplicadorPeso(g) {
-  const faixa = FRETE_FAIXAS_PESO.find(([ate]) => g <= ate);
-  if (faixa) return faixa[1];
-  const [ultimoLimite, ultimoMult] = FRETE_FAIXAS_PESO[FRETE_FAIXAS_PESO.length - 1];
-  return ultimoMult + Math.ceil((g - ultimoLimite) / 1000) * FRETE_POR_KG_EXTRA;
-}
-
-const freteValor = () =>
-  frete
-    ? subtotal() >= FRETE_GRATIS_ACIMA
-      ? 0
-      : Math.round(frete.r.v * multiplicadorPeso(pesoPedido()) * 100) / 100
-    : 0;
-
-function addCarrinho() {
-  const i = carrinho.find((x) => x.id === atual.id);
-  if (i) i.q = Math.min(QTD_MAX, i.q + qtd);
-  else carrinho.push({ id: atual.id, q: qtd });
-  renderCart();
-  fechar();
+function adicionarAoCarrinho() {
+  const { atual, qtd } = estado;
+  const item = estado.carrinho.find((x) => x.id === atual.id);
+  if (item) item.q = Math.min(QTD_MAX, item.q + qtd);
+  else estado.carrinho.push({ id: atual.id, q: qtd });
+  renderCarrinho();
+  fecharGaveta();
   toast("Adicionado ao carrinho ✅");
 }
 
-function mudaQ(id, d) {
-  const i = carrinho.find((x) => x.id === id);
-  i.q += d;
-  if (i.q > QTD_MAX) i.q = QTD_MAX;
-  if (i.q < 1) carrinho = carrinho.filter((x) => x !== i);
-  renderCart();
+function mudarQtdCarrinho(id, delta) {
+  const item = estado.carrinho.find((x) => x.id === id);
+  if (!item) return;
+  item.q = Math.min(QTD_MAX, item.q + delta);
+  if (item.q < 1) estado.carrinho = estado.carrinho.filter((x) => x !== item);
+  renderCarrinho();
 }
 
-/* Armazenamento no aparelho (localStorage). Tudo que é lido passa por validação:
-   dado corrompido ou adulterado nunca quebra o app. */
-const lerLS = (k) => {
+/* localStorage pode estar bloqueado (aba anônima, configuração do navegador): nada aqui pode quebrar o app. */
+const lerDoAparelho = (chave) => {
   try {
-    return JSON.parse(localStorage.getItem(k) || "null");
-  } catch (e) {
+    return JSON.parse(localStorage.getItem(chave) || "null");
+  } catch {
     return null;
   }
 };
-
-function saveCart() {
+const gravarNoAparelho = (chave, valor) => {
   try {
-    localStorage.setItem(CHAVE_CARRINHO, JSON.stringify({ carrinho }));
-  } catch (e) {}
-}
+    if (valor === null) localStorage.removeItem(chave);
+    else localStorage.setItem(chave, JSON.stringify(valor));
+  } catch {
+    /* sem armazenamento: o app segue funcionando, só não lembra */
+  }
+};
 
-function saveDados() {
-  try {
-    if (lembrar) localStorage.setItem(CHAVE_DADOS, JSON.stringify({ ...dados, cep: cepTxt }));
-    else localStorage.removeItem(CHAVE_DADOS);
-  } catch (e) {}
-}
+const salvarCarrinho = () => gravarNoAparelho(CHAVE_CARRINHO, { carrinho: estado.carrinho });
+const salvarDados = () =>
+  gravarNoAparelho(CHAVE_DADOS, estado.lembrar ? { ...estado.dados, cep: estado.cepTxt } : null);
 
 function apagarDados() {
-  dados = dadosVazios();
-  cepTxt = "";
-  frete = null;
-  lembrar = false;
-  try {
-    localStorage.removeItem(CHAVE_DADOS);
-  } catch (e) {}
-  renderCart();
+  Object.assign(estado, { dados: dadosVazios(), cepTxt: "", frete: null, lembrar: false });
+  gravarNoAparelho(CHAVE_DADOS, null);
+  renderCarrinho();
   toast("Seus dados foram apagados deste aparelho");
 }
 
-/* Ao abrir o app: recupera carrinho e (se a pessoa permitiu) os dados de entrega. */
+/** Ao abrir o app: recupera o carrinho e (se a pessoa permitiu) os dados de entrega.
+    Tudo é validado: dado corrompido ou adulterado é descartado, nunca quebra o app. */
 function carregarDoAparelho() {
-  const sc = lerLS(CHAVE_CARRINHO);
-  if (sc && Array.isArray(sc.carrinho)) {
-    const m = new Map();
-    sc.carrinho.forEach((i) => {
-      const id = +(i && i.id);
-      const q = Math.floor(+(i && i.q));
-      if (produtos.some((p) => p.id === id) && q >= 1)
-        m.set(id, Math.min(QTD_MAX, (m.get(id) || 0) + Math.min(q, QTD_MAX)));
+  const salvo = lerDoAparelho(CHAVE_CARRINHO);
+  if (salvo && Array.isArray(salvo.carrinho)) {
+    const somados = new Map();
+    salvo.carrinho.forEach((i) => {
+      const id = Number(i && i.id);
+      const q = Math.floor(Number(i && i.q));
+      if (produto(id) && q >= 1) somados.set(id, Math.min(QTD_MAX, (somados.get(id) || 0) + q));
     });
-    carrinho = [...m].map(([id, q]) => ({ id, q }));
+    estado.carrinho = [...somados].map(([id, q]) => ({ id, q }));
   }
-  const sd = lerLS(CHAVE_DADOS);
-  if (sd && typeof sd === "object") {
-    lembrar = true;
-    for (const k in CAMPOS) dados[k] = limpa(sd[k], CAMPOS[k]);
-    cepTxt = limpa(sd.cep, 9).replace(/[^\d-]/g, "");
-    const c8 = cepTxt.replace(/\D/g, "");
-    if (c8.length === 8) frete = freteDe(c8);
+
+  const dadosSalvos = lerDoAparelho(CHAVE_DADOS);
+  if (dadosSalvos && typeof dadosSalvos === "object") {
+    estado.lembrar = true;
+    for (const k in CAMPOS) estado.dados[k] = limpa(dadosSalvos[k], CAMPOS[k]);
+    estado.cepTxt = limpa(dadosSalvos.cep, 9).replace(/[^\d-]/g, "");
+    const cep = soDigitos(estado.cepTxt);
+    if (cep.length === 8) estado.frete = freteDoCep(cep);
   }
 }
 
 /* ---------- 7. FRETE E ENTREGA ---------- */
-const faltando = () =>
-  ["nome", "rua", "numero", "bairro", "cidade"].find(
-    (k) => dados[k].length < (k === "numero" ? 1 : 2),
-  );
 
-function freteDe(c) {
-  const n = +c;
+/** Quanto o peso multiplica o valor base da região (faixas em FRETE_FAIXAS_PESO). */
+function multiplicadorPeso(gramas) {
+  const faixa = FRETE_FAIXAS_PESO.find(([ate]) => gramas <= ate);
+  if (faixa) return faixa[1];
+  const [ultimoLimite, ultimoMult] = FRETE_FAIXAS_PESO[FRETE_FAIXAS_PESO.length - 1];
+  return ultimoMult + Math.ceil((gramas - ultimoLimite) / 1000) * FRETE_POR_KG_EXTRA;
+}
+
+function valorFrete() {
+  if (!estado.frete || subtotal() >= FRETE_GRATIS_ACIMA) return 0;
+  return Math.round(estado.frete.r.v * multiplicadorPeso(pesoPedido()) * 100) / 100;
+}
+
+/** cep = 8 dígitos. Procura a faixa de CEP; se nenhuma combinar, usa a região pelo 1º dígito. */
+function freteDoCep(cep) {
+  const n = Number(cep);
   return {
-    cep: c.slice(0, 5) + "-" + c.slice(5),
-    r: FRETE_FAIXAS.find((f) => n >= f.de && n <= f.ate) || FRETE_REGIOES[c[0]],
+    cep: `${cep.slice(0, 5)}-${cep.slice(5)}`,
+    r: FRETE_FAIXAS.find((f) => n >= f.de && n <= f.ate) || FRETE_REGIOES[cep[0]],
   };
 }
 
-function calcFrete() {
-  const c = cepTxt.replace(/\D/g, "");
-  if (c.length !== 8) {
+/** O CEP do campo ainda é o mesmo usado no cálculo do frete? */
+const freteEmDia = () => !!estado.frete && soDigitos(estado.frete.cep) === soDigitos(estado.cepTxt);
+
+function calcularFrete() {
+  const cep = soDigitos(estado.cepTxt);
+  if (cep.length !== 8) {
     toast("Digite um CEP válido (8 números)");
     return;
   }
-  frete = freteDe(c);
-  cepTxt = frete.cep;
-  saveDados();
-  renderCart();
-  buscaCEP(c);
+  const cepAnterior = estado.frete && soDigitos(estado.frete.cep);
+  estado.frete = freteDoCep(cep);
+  estado.cepTxt = estado.frete.cep;
+  salvarDados();
+  renderCarrinho();
+  // CEP diferente do anterior: o endereço antigo não vale mais, então o ViaCEP pode substituí-lo
+  preencherEndereco(cep, Boolean(cepAnterior) && cepAnterior !== cep);
 }
 
-/* Preenche rua/bairro/cidade pelo CEP (ViaCEP). Só envia o CEP; se falhar, a pessoa digita. */
-async function buscaCEP(c) {
+/** Preenche rua/bairro/cidade pelo CEP (ViaCEP). Só envia o CEP; se falhar, a pessoa digita.
+    substituir = true quando o CEP mudou: troca o endereço antigo pelo do CEP novo. */
+async function preencherEndereco(cep, substituir = false) {
   try {
-    const ctl = new AbortController();
-    const t = setTimeout(() => ctl.abort(), 4000);
-    const r = await fetch(`https://viacep.com.br/ws/${c}/json/`, {
-      signal: ctl.signal,
+    const controle = new AbortController();
+    const timer = setTimeout(() => controle.abort(), VIACEP_TIMEOUT_MS);
+    const resposta = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
+      signal: controle.signal,
       referrerPolicy: "no-referrer",
     });
-    clearTimeout(t);
-    const j = await r.json();
+    clearTimeout(timer);
+    const j = await resposta.json();
     if (!j || j.erro) return;
-    const set = (k, v) => {
-      if (v && !dados[k]) {
-        dados[k] = limpa(v, CAMPOS[k]);
-        const e = $("d_" + k);
-        if (e) e.value = dados[k];
-      }
+    const preencher = (campo, valor) => {
+      if (!valor || (estado.dados[campo] && !substituir)) return; // não apaga o que a pessoa digitou para este CEP
+      estado.dados[campo] = limpa(valor, CAMPOS[campo]);
+      const input = $("d_" + campo);
+      if (input) input.value = estado.dados[campo];
     };
-    set("rua", j.logradouro);
-    set("bairro", j.bairro);
-    set("cidade", j.localidade ? j.localidade + (j.uf ? "/" + j.uf : "") : "");
-    saveDados();
-  } catch (e) {}
+    preencher("rua", j.logradouro);
+    preencher("bairro", j.bairro);
+    preencher("cidade", j.localidade ? j.localidade + (j.uf ? "/" + j.uf : "") : "");
+    salvarDados();
+  } catch {
+    /* sem internet ou ViaCEP fora do ar: a pessoa preenche à mão */
+  }
 }
+
+/** Primeiro campo obrigatório que ainda falta (ou undefined se está tudo certo). */
+const campoFaltando = () =>
+  Object.keys(OBRIGATORIOS).find((k) => estado.dados[k].length < (k === "numero" ? 1 : 2));
 
 /* ---------- 8. FINALIZAR PEDIDO (WhatsApp ou Direct do Instagram) ---------- */
 
-/* Texto do pedido enviado à loja. */
-function resumo() {
+/** Texto do pedido enviado à loja (texto puro, vai codificado no link). */
+function resumoPedido() {
+  const { frete, dados } = estado;
   const sub = subtotal();
-  const fr = freteValor();
-  const r = frete.r;
-  const l = carrinho
+  const fr = valorFrete();
+  const itens = estado.carrinho
     .map((i) => {
-      const p = produtos.find((x) => x.id === i.id);
-      return `🧴 ${i.q}x ${p.nome}${p.marca ? " (" + p.marca + ")" : ""} ${p.volume} — ${brl(p.preco * i.q)}`;
+      const p = produto(i.id);
+      return `🧴 ${i.q}x ${p.nome}${p.marca ? ` (${p.marca})` : ""} ${p.volume} — ${brl(p.preco * i.q)}`;
     })
     .join("\n");
-  return `Olá! Quero fazer um pedido 🛍️\n\n${l}\n\n💰 Subtotal: ${brl(sub)}\n📦 Frete (${r.n}, CEP ${frete.cep}): ${fr ? brl(fr) : "Grátis"} · prazo ${r.p}\n⚖️ Peso estimado: ${pesoTxt()}\n✅ Total: ${brl(sub + fr)}\n💳 Pagamento: ${pag}\n\n👤 Nome: ${dados.nome}\n📍 Entrega: ${dados.rua}, ${dados.numero}${dados.comp ? " (" + dados.comp + ")" : ""} - ${dados.bairro} - ${dados.cidade}\n\nPedido feito pelo app ${NOME_LOJA}.`;
+  const complemento = dados.comp ? ` (${dados.comp})` : "";
+  return [
+    "Olá! Quero fazer um pedido 🛍️",
+    "",
+    itens,
+    "",
+    `💰 Subtotal: ${brl(sub)}`,
+    `📦 Frete (${frete.r.n}, CEP ${frete.cep}): ${fr ? brl(fr) : "Grátis"} · prazo ${frete.r.p}`,
+    `⚖️ Peso estimado: ${pesoTxt()}`,
+    `✅ Total: ${brl(sub + fr)}`,
+    `💳 Pagamento: ${estado.pagamento}`,
+    "",
+    `👤 Nome: ${dados.nome}`,
+    `📍 Entrega: ${dados.rua}, ${dados.numero}${complemento} - ${dados.bairro} - ${dados.cidade}`,
+    "",
+    `Pedido feito pelo app ${NOME_LOJA}.`,
+  ].join("\n");
 }
 
-/* Direct: copia o pedido, avisa e abre o Instagram. */
-async function direct() {
-  const t = resumo();
-  let ok = false;
+/** Copia texto para a área de transferência. Devolve true se deu certo. */
+async function copiar(texto) {
   try {
-    await navigator.clipboard.writeText(t);
-    ok = true;
-  } catch (e) {
+    await navigator.clipboard.writeText(texto);
+    return true;
+  } catch {
     try {
-      const a = document.createElement("textarea");
-      a.value = t;
-      a.style.cssText = "position:fixed;opacity:0";
-      document.body.appendChild(a);
-      a.select();
-      ok = document.execCommand("copy");
-      a.remove();
-    } catch (e2) {}
+      const area = document.createElement("textarea");
+      area.value = texto;
+      area.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand("copy");
+      area.remove();
+      return ok;
+    } catch {
+      return false;
+    }
   }
-  toast(ok ? "Pedido copiado! Cole no Direct ✅" : "Copie o pedido e envie no Direct");
-  setTimeout(abrirIG, 900);
 }
 
 /* Abre um link na mesma aba. Não usamos window.open: o navegador interno do Instagram (onde a
    pessoa chega pelo link da bio) e vários celulares bloqueiam janelas novas, e o botão não fazia nada. */
 const abrirLink = (url) => location.assign(url);
 
-/* WhatsApp: abre a conversa com o pedido pronto. Também copia o texto, por garantia. */
-function whats() {
-  const t = resumo();
-  try {
-    navigator.clipboard.writeText(t).catch(() => {});
-  } catch (e) {}
-  abrirLink(`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(t)}`);
+/** WhatsApp: abre a conversa com o pedido pronto. Também copia o texto, por garantia. */
+function finalizarNoWhatsApp() {
+  const texto = resumoPedido();
+  copiar(texto);
+  abrirLink(linkWhatsApp(texto));
 }
 
-function abrirIG() {
-  abrirLink(`https://ig.me/m/${INSTAGRAM_USUARIO}`);
+/** Direct: o Instagram não aceita texto pronto no link, então copia o pedido, avisa e abre o Direct. */
+async function finalizarNoDirect() {
+  const ok = await copiar(resumoPedido());
+  toast(ok ? "Pedido copiado! Cole no Direct ✅" : "Copie o pedido e envie no Direct");
+  setTimeout(() => abrirLink(LINK_INSTAGRAM), 900);
+}
+
+/** Confere frete e dados de entrega. Mostra o que falta e devolve false se não pode finalizar. */
+function podeFinalizar() {
+  if (!estado.frete) {
+    toast("Calcule o frete antes de finalizar");
+    return false;
+  }
+  if (!freteEmDia()) {
+    toast("O CEP mudou: toque em Calcular de novo");
+    $("cep")?.focus();
+    return false;
+  }
+  const falta = campoFaltando();
+  if (falta) {
+    toast("Preencha " + OBRIGATORIOS[falta]);
+    const campo = $("d_" + falta);
+    if (campo) {
+      campo.focus();
+      campo.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    return false;
+  }
+  return true;
 }
 
 /* ---------- 9. TELA DO CARRINHO ---------- */
@@ -1579,14 +1661,15 @@ const PAGAMENTOS = [
 ];
 
 const itensHTML = () =>
-  carrinho
+  estado.carrinho
     .map((i) => {
-      const p = produtos.find((x) => x.id === i.id);
-      return `<div class="item"><img src="${foto(p.imagem)}" alt=""><div class="nm"><b>${p.nome}</b><small>${brl(p.preco)} · ${p.volume}</small></div><div class="qty"><button data-a="q" data-id="${p.id}" data-d="-1">−</button><b>${i.q}</b><button data-a="q" data-id="${p.id}" data-d="1">+</button></div></div>`;
+      const p = produto(i.id);
+      const nome = esc(p.nome);
+      return `<div class="item"><img src="${esc(foto(p.imagem))}" alt=""><div class="nm"><b>${nome}</b><small>${brl(p.preco)} · ${esc(p.volume)}</small></div><div class="qty"><button data-a="q" data-id="${p.id}" data-d="-1" aria-label="Diminuir ${nome}">−</button><b>${i.q}</b><button data-a="q" data-id="${p.id}" data-d="1" aria-label="Aumentar ${nome}">+</button></div></div>`;
     })
     .join("");
 
-/* Aviso de frete grátis ("faltam R$ X" ou "você ganhou"); some se o frete grátis estiver desativado. */
+/** Aviso de frete grátis ("faltam R$ X" ou "você ganhou"); some se o frete grátis estiver desativado. */
 function avisoFreteGratis(falta) {
   if (FRETE_GRATIS_ACIMA >= 999999) return "";
   return falta > 0
@@ -1594,136 +1677,166 @@ function avisoFreteGratis(falta) {
     : `<p class="hint">🎉 Você ganhou frete grátis!</p>`;
 }
 
-const freteBoxHTML = (falta) =>
-  `<div class="box"><h4>Calcular frete</h4><div class="cep"><input class="search" id="cep" inputmode="numeric" maxlength="9" placeholder="Seu CEP" value="${esc(cepTxt)}" aria-label="CEP"><button class="btn gold" data-a="cep">Calcular</button></div>` +
-  (frete
-    ? `<p class="hint">📦 ${frete.r.n}: prazo de ${frete.r.p}${frete.r.n === ORIGEM ? "" : ` (envio a partir de ${ORIGEM})`} · peso estimado ${pesoTxt()}</p>`
-    : "") +
-  avisoFreteGratis(falta) +
-  `</div>`;
+function freteBoxHTML(falta) {
+  const { frete } = estado;
+  const origem = frete && frete.r.n !== ORIGEM ? ` (envio a partir de ${esc(ORIGEM)})` : "";
+  const prazo = frete
+    ? `<p class="hint">📦 ${esc(frete.r.n)}: prazo de ${esc(frete.r.p)}${origem} · peso estimado ${pesoTxt()}</p>`
+    : "";
+  return (
+    `<div class="box"><h4>Calcular frete</h4><div class="cep"><input class="search" id="cep" inputmode="numeric" maxlength="9" placeholder="Seu CEP" value="${esc(estado.cepTxt)}" aria-label="CEP" enterkeyhint="go"><button class="btn gold" data-a="cep">Calcular</button></div>` +
+    prazo +
+    avisoFreteGratis(falta) +
+    `</div>`
+  );
+}
 
-const entregaBoxHTML = () => `<div class="box"><h4>Dados de entrega</h4>
-  <input class="search f" id="d_nome" autocomplete="name" maxlength="60" placeholder="Nome completo" aria-label="Nome completo" value="${esc(dados.nome)}">
-  <div class="two"><input class="search" id="d_rua" autocomplete="address-line1" maxlength="80" placeholder="Rua / Avenida" aria-label="Rua" value="${esc(dados.rua)}"><input class="search" id="d_numero" maxlength="10" placeholder="Nº" aria-label="Número" value="${esc(dados.numero)}"></div>
-  <input class="search f" id="d_comp" autocomplete="address-line2" maxlength="40" placeholder="Complemento (opcional)" aria-label="Complemento" value="${esc(dados.comp)}">
-  <input class="search f" id="d_bairro" maxlength="50" placeholder="Bairro" aria-label="Bairro" value="${esc(dados.bairro)}">
-  <input class="search f" id="d_cidade" maxlength="50" placeholder="Cidade/UF" aria-label="Cidade e estado" value="${esc(dados.cidade)}">
+function entregaBoxHTML() {
+  const { dados, lembrar } = estado;
+  const campo = (id, extra, placeholder, rotulo, classe = "search f") =>
+    `<input class="${classe}" id="d_${id}" ${extra} maxlength="${CAMPOS[id]}" placeholder="${placeholder}" aria-label="${rotulo}" value="${esc(dados[id])}">`;
+  return `<div class="box"><h4>Dados de entrega</h4>
+  ${campo("nome", 'autocomplete="name"', "Nome completo", "Nome completo")}
+  <div class="two">${campo("rua", 'autocomplete="address-line1"', "Rua / Avenida", "Rua", "search")}${campo("numero", "", "Nº", "Número", "search")}</div>
+  ${campo("comp", 'autocomplete="address-line2"', "Complemento (opcional)", "Complemento")}
+  ${campo("bairro", "", "Bairro", "Bairro")}
+  ${campo("cidade", "", "Cidade/UF", "Cidade e estado")}
   <label class="chk"><input type="checkbox" id="d_lembrar" ${lembrar ? "checked" : ""}> Salvar meus dados neste aparelho para os próximos pedidos</label>
   <p class="priv">🔒 Não temos conta nem servidor: seus dados ficam só neste aparelho e só chegam à loja quando você envia o pedido. Ao informar o CEP, ele é consultado no ViaCEP para preencher o endereço. ${lembrar ? `<button class="lnk" data-a="apagar">Apagar meus dados salvos</button>` : ""}</p></div>`;
+}
 
 const pagamentoBoxHTML = () =>
   `<div class="box"><h4>Pagamento</h4><div class="pays">${PAGAMENTOS.map(
-    (p) =>
-      `<div class="pay ${p[0] === pag ? "on" : ""}" role="button" tabindex="0" data-a="pay" data-p="${p[0]}">${p[1]}</div>`,
+    ([valor, rotulo]) =>
+      `<div class="pay ${valor === estado.pagamento ? "on" : ""}" role="button" tabindex="0" data-a="pay" data-p="${esc(valor)}">${rotulo}</div>`,
   ).join("")}</div></div>`;
 
 const totaisHTML = (sub, fr) =>
-  `<div class="box"><div class="ln"><span>Subtotal</span><span>${brl(sub)}</span></div><div class="ln"><span>Frete</span><span>${frete ? (fr ? brl(fr) : "Grátis") : "—"}</span></div><div class="ln t"><span>Total</span><span>${brl(sub + fr)}</span></div></div>`;
+  `<div class="box"><div class="ln"><span>Subtotal</span><span>${brl(sub)}</span></div><div class="ln"><span>Frete</span><span>${estado.frete ? (fr ? brl(fr) : "Grátis") : "—"}</span></div><div class="ln t"><span>Total</span><span>${brl(sub + fr)}</span></div></div>`;
 
-function renderCart() {
-  const n = carrinho.reduce((t, i) => t + i.q, 0);
+function atualizarContador() {
+  const n = quantidadeTotal();
   $("bd").textContent = n;
   $("bd").style.display = n ? "block" : "none";
-  saveCart();
+}
 
-  const el = $("t3");
-  if (!n) {
-    el.innerHTML = `<h2>Seu carrinho</h2><p class="sub">Seu carrinho está vazio.</p><button class="btn gold" data-a="go">Ver catálogo</button>`;
+function renderCarrinho() {
+  atualizarContador();
+  salvarCarrinho();
+
+  const tela = $("t3");
+  if (!estado.carrinho.length) {
+    tela.innerHTML = `<h2>Seu carrinho</h2><p class="sub">Seu carrinho está vazio.</p><button class="btn gold" data-a="go">Ver catálogo</button>`;
     return;
   }
   const sub = subtotal();
-  const fr = freteValor();
-  const falta = FRETE_GRATIS_ACIMA - sub;
-  el.innerHTML =
+  tela.innerHTML =
     `<h2>Seu carrinho</h2><p class="sub">Revise o pedido, calcule o frete e finalize.</p>` +
     itensHTML() +
-    freteBoxHTML(falta) +
+    freteBoxHTML(FRETE_GRATIS_ACIMA - sub) +
     entregaBoxHTML() +
     pagamentoBoxHTML() +
-    totaisHTML(sub, fr) +
+    totaisHTML(sub, valorFrete()) +
     `<button class="btn wa" data-a="wa">💬 Finalizar no WhatsApp</button><button class="btn ig" data-a="ig">📸 Finalizar no Direct</button>`;
 }
 
-/* Cliques da aba do carrinho (um só "ouvinte" para todos os botões com data-a). */
+/* Ações dos botões do carrinho (cada botão tem data-a="nome da ação"). */
+const ACOES_CARRINHO = {
+  q: (b) => mudarQtdCarrinho(Number(b.dataset.id), Number(b.dataset.d)),
+  cep: calcularFrete,
+  pay: (b) => {
+    estado.pagamento = b.dataset.p;
+    renderCarrinho();
+  },
+  go: () => irTab(0),
+  apagar: apagarDados,
+  wa: () => podeFinalizar() && finalizarNoWhatsApp(),
+  ig: () => podeFinalizar() && finalizarNoDirect(),
+};
+
 function ligarCarrinho() {
-  $("t3").onclick = (e) => {
+  const tela = $("t3");
+
+  // um só "ouvinte" para todos os botões da tela
+  tela.onclick = (e) => {
     const b = e.target.closest("[data-a]");
-    if (!b) return;
-    const a = b.dataset.a;
-    if (a === "q") mudaQ(+b.dataset.id, +b.dataset.d);
-    else if (a === "cep") calcFrete();
-    else if (a === "pay") {
-      pag = b.dataset.p;
-      renderCart();
-    } else if (a === "go") irTab(0);
-    else if (a === "apagar") apagarDados();
-    else if (a === "wa" || a === "ig") {
-      // antes de finalizar: frete calculado e dados de entrega completos
-      if (!frete) {
-        toast("Calcule o frete antes de finalizar");
-        return;
-      }
-      const k = faltando();
-      if (k) {
-        toast("Preencha " + ROT[k]);
-        const campo = $("d_" + k);
-        if (campo) {
-          campo.focus();
-          campo.scrollIntoView({ block: "center", behavior: "smooth" });
-        }
-        return;
-      }
-      if (a === "wa") whats();
-      else direct();
-    }
+    if (b && ACOES_CARRINHO[b.dataset.a]) ACOES_CARRINHO[b.dataset.a](b);
   };
 
   // digitação: guarda cada campo (e só grava no aparelho se a pessoa permitiu)
-  $("t3").oninput = (e) => {
+  tela.oninput = (e) => {
     const id = e.target.id;
     if (id === "cep") {
-      cepTxt = limpa(e.target.value, 9);
-      saveDados();
-    } else if (id.startsWith("d_")) {
+      estado.cepTxt = limpa(e.target.value, 9);
+      salvarDados();
+    } else if (id.startsWith("d_") && id.slice(2) in CAMPOS) {
       const k = id.slice(2);
-      if (k in CAMPOS) {
-        dados[k] = limpa(e.target.value, CAMPOS[k]);
-        saveDados();
-      }
+      estado.dados[k] = limpa(e.target.value, CAMPOS[k]);
+      salvarDados();
+    }
+  };
+
+  // Enter no campo de CEP calcula o frete
+  tela.onkeydown = (e) => {
+    if (e.key === "Enter" && e.target.id === "cep") {
+      e.preventDefault();
+      calcularFrete();
     }
   };
 
   // caixa "Salvar meus dados neste aparelho"
-  $("t3").onchange = (e) => {
-    if (e.target.id === "d_lembrar") {
-      lembrar = e.target.checked;
-      saveDados();
-      renderCart();
-      toast(
-        lembrar
-          ? "Seus dados serão salvos neste aparelho"
-          : "Dados salvos foram apagados do aparelho",
-      );
-    }
+  tela.onchange = (e) => {
+    if (e.target.id !== "d_lembrar") return;
+    estado.lembrar = e.target.checked;
+    salvarDados();
+    renderCarrinho();
+    toast(estado.lembrar ? "Seus dados serão salvos neste aparelho" : "Dados salvos foram apagados do aparelho");
   };
 }
 
 /* ---------- 10. AVALIAÇÕES ---------- */
-function renderRev() {
-  const st = (k) => "★".repeat(k) + "☆".repeat(5 - k);
-  const m = avaliacoes.length ? avaliacoes.reduce((t, a) => t + a.nota, 0) / avaliacoes.length : 0;
+const estrelas = (k) => "★".repeat(k) + "☆".repeat(5 - k);
+
+function avaliacoesPublicadasHTML() {
+  if (!avaliacoes.length) {
+    return `<p class="info">Ainda não há avaliações publicadas. Seja o primeiro a avaliar!</p>`;
+  }
+  const media = avaliacoes.reduce((t, a) => t + a.nota, 0) / avaliacoes.length;
+  const lista = avaliacoes
+    .map(
+      (a) =>
+        `<div class="rv"><b>${esc(a.nome)}</b> <span style="color:var(--gold)">${estrelas(a.nota)}</span>${a.produto ? ` <small style="color:var(--mut)">· ${esc(a.produto)}</small>` : ""}<p style="margin-top:4px">${esc(a.texto)}</p></div>`,
+    )
+    .join("");
+  return `<p class="price">★ ${media.toFixed(1).replace(".", ",")} <small style="color:var(--mut);font-weight:400">(${avaliacoes.length})</small></p>${lista}`;
+}
+
+function formularioAvaliacaoHTML() {
+  const botoes = [1, 2, 3, 4, 5]
+    .map(
+      (k) =>
+        `<button data-n="${k}" class="${k <= estado.nota ? "on" : ""}" aria-label="${k} estrela${k > 1 ? "s" : ""}">★</button>`,
+    )
+    .join("");
+  return `<div class="box"><h4>Deixe sua avaliação</h4><input class="search" id="rn" maxlength="${AVALIACAO_MAX.nome}" placeholder="Seu nome" aria-label="Seu nome"><div class="stars" id="rs">${botoes}</div><textarea class="search" id="rt" rows="3" maxlength="${AVALIACAO_MAX.texto}" placeholder="Conte como foi sua experiência…" aria-label="Sua avaliação"></textarea><button class="btn gold" id="re">Enviar avaliação</button><p class="sub" style="margin:8px 0 0">Ela é enviada à loja pelo WhatsApp e publicada após aprovação.</p></div>`;
+}
+
+function renderAvaliacoes() {
   $("rev").innerHTML =
     `<div class="sec" style="margin-top:24px"><h4>Avaliações de clientes</h4>` +
-    (avaliacoes.length
-      ? `<p class="price">★ ${m.toFixed(1).replace(".", ",")} <small style="color:var(--mut);font-weight:400">(${avaliacoes.length})</small></p>` +
-        avaliacoes
-          .map(
-            (a) =>
-              `<div class="rv"><b>${esc(a.nome)}</b> <span style="color:var(--gold)">${st(a.nota)}</span>${a.produto ? ` <small style="color:var(--mut)">· ${esc(a.produto)}</small>` : ""}<p style="margin-top:4px">${esc(a.texto)}</p></div>`,
-          )
-          .join("")
-      : `<p class="info">Ainda não há avaliações publicadas. Seja o primeiro a avaliar!</p>`) +
-    `<div class="box"><h4>Deixe sua avaliação</h4><input class="search" id="rn" placeholder="Seu nome"><div class="stars" id="rs">${[1, 2, 3, 4, 5].map((k) => `<button data-n="${k}" class="${k <= nota ? "on" : ""}">★</button>`).join("")}</div><textarea class="search" id="rt" rows="3" placeholder="Conte como foi sua experiência…"></textarea><button class="btn gold" id="re">Enviar avaliação</button><p class="sub" style="margin:8px 0 0">Ela é enviada à loja pelo WhatsApp e publicada após aprovação.</p></div></div>`;
+    avaliacoesPublicadasHTML() +
+    formularioAvaliacaoHTML() +
+    `</div>`;
+}
+
+function enviarAvaliacao() {
+  const nome = limpa($("rn").value, AVALIACAO_MAX.nome);
+  const texto = String($("rt").value).trim().slice(0, AVALIACAO_MAX.texto);
+  if (!nome || !texto) {
+    toast("Preencha seu nome e o comentário");
+    return;
+  }
+  abrirLink(linkWhatsApp(`⭐ Avaliação ${estado.nota}/5 — ${NOME_LOJA}\nNome: ${nome}\n${texto}`));
 }
 
 function ligarAvaliacoes() {
@@ -1731,22 +1844,10 @@ function ligarAvaliacoes() {
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.n) {
-      // estrelas
-      nota = +b.dataset.n;
-      $("rs")
-        .querySelectorAll("button")
-        .forEach((x) => x.classList.toggle("on", +x.dataset.n <= nota));
+      estado.nota = Number(b.dataset.n);
+      $$("#rs button").forEach((x) => x.classList.toggle("on", Number(x.dataset.n) <= estado.nota));
     } else if (b.id === "re") {
-      // enviar para a loja pelo WhatsApp
-      const n = $("rn").value.trim();
-      const t = $("rt").value.trim();
-      if (!n || !t) {
-        toast("Preencha seu nome e o comentário");
-        return;
-      }
-      abrirLink(
-        `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(`⭐ Avaliação ${nota}/5 — ${NOME_LOJA}\nNome: ${n}\n${t}`)}`,
-      );
+      enviarAvaliacao();
     }
   };
 }
@@ -1755,24 +1856,20 @@ function ligarAvaliacoes() {
    Esc fecha foto/gaveta · Enter e Espaço acionam botões · setas trocam a foto na gaveta. */
 function ligarTeclado() {
   document.addEventListener("keydown", (e) => {
-    const sh = $("sheet").classList.contains("on");
+    const gavetaAberta = $("sheet").classList.contains("on");
+    const alvo = e.target instanceof Element ? e.target : null;
     if (e.key === "Escape") {
-      if ($("lb").classList.contains("on")) $("lb").classList.remove("on");
-      else if (sh) fechar();
-    } else if (
-      (e.key === "Enter" || e.key === " ") &&
-      e.target.matches &&
-      e.target.matches('[role="button"]')
-    ) {
+      if ($("lb").classList.contains("on")) fecharFoto();
+      else if (gavetaAberta) fecharGaveta();
+    } else if ((e.key === "Enter" || e.key === " ") && alvo?.matches('[role="button"]')) {
       e.preventDefault();
-      e.target.click();
+      alvo.click();
     } else if (
-      sh &&
+      gavetaAberta &&
       (e.key === "ArrowLeft" || e.key === "ArrowRight") &&
-      !e.target.matches("input,textarea")
+      !alvo?.matches("input,textarea")
     ) {
-      const b = $(e.key === "ArrowLeft" ? "gl" : "gr");
-      if (b) b.click();
+      $(e.key === "ArrowLeft" ? "gl" : "gr")?.click();
     }
   });
 }
@@ -1783,25 +1880,28 @@ function iniciar() {
   // textos e links da loja
   $("loja").textContent = NOME_LOJA;
   document.title = NOME_LOJA;
-  $("aw").href =
-    `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("Olá! Vim pelo app e gostaria de ajuda.")}`;
-  $("ai").href = `https://ig.me/m/${INSTAGRAM_USUARIO}`;
+  $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda.");
+  $("ai").href = LINK_INSTAGRAM;
 
   // comportamentos fixos
   ligarAbas();
-  $("q").oninput = lista;
-  $("ov").onclick = fechar;
-  $("lb").onclick = () => $("lb").classList.remove("on");
+  ligarCatalogo();
+  $("ov").onclick = fecharGaveta;
+  $("lb").onclick = fecharFoto;
   ligarCarrinho();
   ligarAvaliacoes();
   ligarTeclado();
+  window.addEventListener("popstate", () => {
+    fecharFoto();
+    if ($("sheet").classList.contains("on")) fecharGavetaAgora();
+  });
 
   // primeira montagem das telas
   carregarDoAparelho();
-  renderCart();
-  renderRev();
-  chips();
-  lista();
+  renderCarrinho();
+  renderAvaliacoes();
+  renderChips();
+  renderLista();
 }
     </script>
 
