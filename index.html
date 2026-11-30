@@ -229,7 +229,7 @@ main {
   grid-column: 1/-1;
 }
 
-/* === 6. TÍTULOS E ABA “COMO COMPRAR” === */
+/* === 6. TÍTULOS === */
 h2 {
   font-size: 20px;
   margin-bottom: 4px;
@@ -238,36 +238,6 @@ h2 {
   color: var(--mut);
   font-size: 13px;
   margin-bottom: 16px;
-}
-.step {
-  display: flex;
-  gap: 14px;
-  background: var(--card);
-  border: 1px solid #26262b;
-  border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 10px;
-}
-.step i {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--gold);
-  color: #111;
-  font-style: normal;
-  font-weight: 800;
-  display: grid;
-  place-items: center;
-}
-.step b {
-  display: block;
-  margin-bottom: 3px;
-}
-.step p {
-  font-size: 13px;
-  color: var(--mut);
-  line-height: 1.45;
 }
 
 /* === 7. BOTÕES === */
@@ -872,7 +842,6 @@ textarea.search {
     gap: 8px;
     font-size: 14px;
   }
-  #t1,
   #t2 {
     max-width: 640px;
   }
@@ -901,46 +870,16 @@ textarea.search {
           <div class="grid" id="grid"></div>
         </section>
 
-        <!-- Aba 1: Como comprar -->
-        <section class="tab" id="t1">
-          <h2>Como comprar</h2>
-          <p class="sub">Simples, seguro e sem sair do celular.</p>
-          <div class="step">
-            <i>1</i>
-            <div>
-              <b>Escolha seu perfume</b>
-              <p>Toque no produto, veja as notas, defina a quantidade e a forma de pagamento.</p>
-            </div>
-          </div>
-          <div class="step">
-            <i>2</i>
-            <div>
-              <b>Envie o pedido</b>
-              <p>Finalize pelo WhatsApp ou pelo Direct do Instagram. O resumo já vai pronto.</p>
-            </div>
-          </div>
-          <div class="step">
-            <i>3</i>
-            <div>
-              <b>Pague do seu jeito</b>
-              <p>💠 <b style="display:inline">Pix:</b> enviamos a chave e você paga na hora.<br>💳 <b style="display:inline">Cartão de crédito:</b> enviamos um link de pagamento seguro.</p>
-            </div>
-          </div>
-          <div class="step">
-            <i>4</i>
-            <div>
-              <b>Receba em casa</b>
-              <p>Combinamos a entrega (frete ou retirada) com você pelo atendimento e enviamos o código de rastreio.</p>
-            </div>
-          </div>
-        </section>
-
         <!-- Aba 2: Atendimento (WhatsApp, Direct e avaliações) -->
         <section class="tab" id="t2">
           <h2>Atendimento</h2>
           <p class="sub">Tire dúvidas ou peça indicação de fragrância.</p>
           <a class="btn wa" id="aw">💬 Falar no WhatsApp</a>
           <a class="btn ig" id="ai">📸 Chamar no Direct</a>
+          <div class="box">
+            <h4>Como comprar</h4>
+            <p class="info">Escolha o perfume e adicione ao carrinho. No carrinho, calcule o frete e finalize pelo WhatsApp ou pelo Direct: o pedido já vai pronto. O pagamento é por Pix ou cartão de crédito (enviamos um link seguro), e você recebe o código de rastreio.</p>
+          </div>
           <div id="rev"></div>
           <p class="sub" style="margin-top:18px">💡 Dica: toque em “Compartilhar” do navegador e “Adicionar à Tela de Início” para instalar este app.</p>
         </section>
@@ -952,7 +891,6 @@ textarea.search {
       <!-- Menu inferior -->
       <nav>
         <button class="on" data-t="0"><span>🧴</span>Catálogo</button>
-        <button data-t="1"><span>🛍️</span>Como Comprar</button>
         <button data-t="2"><span>💬</span>Atendimento</button>
         <button data-t="3"><span>🛒</span>Carrinho<em id="bd"></em></button>
       </nav>
@@ -1302,7 +1240,7 @@ function ligarAbas() {
   botoes.forEach((b) => {
     b.onclick = () => {
       botoes.forEach((x) => x.classList.toggle("on", x === b));
-      $$(".tab").forEach((t, i) => t.classList.toggle("on", String(i) === b.dataset.t));
+      $$(".tab").forEach((t) => t.classList.toggle("on", t.id === "t" + b.dataset.t));
       document.querySelector("main").scrollTop = 0;
     };
   });
