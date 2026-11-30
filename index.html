@@ -501,6 +501,12 @@ nav button.on {
   margin-top: 2px;
   line-height: 1.2;
 }
+.desc {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d8d4c9;
+}
 .nt {
   display: flex;
   flex-wrap: wrap;
@@ -1031,7 +1037,8 @@ const avaliacoes = [];
    Textos (campos vazios "" simplesmente não aparecem no app):
    notasPrincipais = notas separadas por vírgula.
    notasTopo / notasCoracao / notasFundo = pirâmide olfativa (opcional).
-   ocasioesUso e fixacaoProjecao = frases curtas. */
+   ocasioesUso e fixacaoProjecao = frases curtas.
+   descricao = texto curto de apresentação (1 ou 2 frases) que aparece abaixo do nome na ficha. */
 const produtos = [
   {
     id: 1,
@@ -1048,6 +1055,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite e para o clima frio (inverno e outono)",
     fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    descricao: "Intenso e marcante, o Asad abre com pimenta e esquenta com baunilha, âmbar e tabaco. Um perfume de presença, para quem gosta de ser lembrado quando sai do lugar.",
   },
   {
     id: 2,
@@ -1064,6 +1072,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: funciona do dia à noite",
     fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    descricao: "Elegante e envolvente: sândalo cremoso, coco e almíscar com um toque de especiarias. Um perfume sofisticado que vai bem do escritório ao jantar.",
   },
   {
     id: 3,
@@ -1080,6 +1089,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Ideal para o dia · primavera e verão",
     fixacaoProjecao: "Duração de cerca de 4 h · Rastro moderado",
+    descricao: "Fresco e luminoso, com toranja, hortelã e bergamota abrindo caminho para um fundo doce de baunilha. Perfeito para quem quer um cheiro limpo e alegre nos dias quentes.",
   },
   {
     id: 4,
@@ -1097,6 +1107,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: dia ou noite",
     fixacaoProjecao: "Duração de cerca de 6 h · Rastro forte",
+    descricao: "Doce e irresistível: morango, marshmallow, caramelo e baunilha num perfume que lembra sobremesa. Feito para quem ama perfumes gourmand e quer deixar um rastro delicioso.",
   },
   {
     id: 5,
@@ -1113,6 +1124,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    descricao: "A versão mais quente e sofisticada do Asad: baunilha, cacau e âmbar com um toque de lavanda. Aconchegante e sedutor, ideal para as noites frias.",
   },
   {
     id: 6,
@@ -1130,6 +1142,7 @@ const produtos = [
     notasFundo: "Pralinê, Sândalo, Âmbar",
     ocasioesUso: "Versátil: dia a dia, trabalho, encontros casuais e saídas noturnas",
     fixacaoProjecao: "Eau de Parfum · perfil frutado floral, adocicado e cremoso · tamanho de bolsa",
+    descricao: "Frutado e cremoso, abre com lichia doce e pimenta rosa, passa pela delicadeza da íris e termina num pralinê aconchegante. Cabe na bolsa e acompanha você o dia todo.",
   },
   {
     id: 7,
@@ -1146,6 +1159,7 @@ const produtos = [
     notasFundo: "Baunilha, Patchouli, Âmbar",
     ocasioesUso: "Dia a dia e encontros · combina mais com noites e dias frios",
     fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    descricao: "Cereja suculenta, morango e cacau sobre um fundo quente de baunilha e âmbar. Um body splash doce e marcante para perfumar o corpo e os cabelos com leveza.",
   },
   {
     id: 8,
@@ -1162,6 +1176,7 @@ const produtos = [
     notasFundo: "Baunilha, Almíscar, Cashmeran",
     ocasioesUso: "Dia a dia, praia e passeios · ideal para primavera e verão",
     fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    descricao: "Um verão no frasco: manga, coco e maracujá com flores de laranjeira e baunilha. Refrescante e tropical, ótimo para usar depois do banho e reaplicar à vontade.",
   },
   {
     id: 9,
@@ -1178,6 +1193,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: dia a dia, trabalho e passeios",
     fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    descricao: "A versão em body splash do famoso Yara: frutas tropicais e um acorde doce e cremoso de baunilha e almíscar. Delicado, feminino e fácil de usar todos os dias.",
   },
 ];
 
@@ -1383,6 +1399,7 @@ function gavetaHTML(p, fotos) {
   ${pontos}
   <p class="hintz">Toque na foto para ampliar</p>
   <div class="ttl"><div><small>${esc(marcaVolume(p))}</small><h3>${esc(p.nome)}</h3></div><span class="price" style="font-size:22px">${brl(p.preco)}</span></div>
+  ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
   ${notas}
   ${piramide}
   ${ocasioes}
