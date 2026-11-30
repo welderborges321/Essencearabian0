@@ -501,6 +501,11 @@ nav button.on {
   margin-top: 2px;
   line-height: 1.2;
 }
+.nota-pele {
+  margin-top: 4px;
+  font-size: 11.5px;
+  color: var(--mut);
+}
 .desc {
   margin-top: 10px;
   font-size: 14px;
@@ -1054,7 +1059,7 @@ const produtos = [
     notasCoracao: "Patchouli, Café, Íris",
     notasFundo: "Baunilha, Âmbar, Madeiras secas, Benjoim, Láudano",
     ocasioesUso: "Mais indicado para a noite e para o clima frio (inverno e outono)",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
     descricao: "Picante e adocicado: a pimenta aparece logo de cara e, com o passar das horas, o perfume fica mais doce e amadeirado, com baunilha e âmbar. Para quem quer um perfume marcante, que é notado de longe.",
   },
   {
@@ -1071,7 +1076,7 @@ const produtos = [
     notasCoracao: "Coco, Ylang-ylang, Ambroxan, Mahonial",
     notasFundo: "Sândalo, Almíscar, Benjoim",
     ocasioesUso: "Versátil: funciona do dia à noite",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
     descricao: "Limpo, cremoso e elegante: começa com especiarias e cítricos e termina macio, com sândalo, coco e almíscar. Fácil de usar, vai bem do trabalho ao jantar.",
   },
   {
@@ -1088,7 +1093,7 @@ const produtos = [
     notasCoracao: "",
     notasFundo: "",
     ocasioesUso: "Ideal para o dia · primavera e verão",
-    fixacaoProjecao: "Duração de cerca de 4 h · Rastro moderado",
+    fixacaoProjecao: "Dura de 4 a 6 h · Rastro moderado",
     descricao: "Fresco e alegre, com cítricos e hortelã e um fundo levemente doce de baunilha. Ótimo para o calor e para o dia a dia.",
   },
   {
@@ -1105,7 +1110,7 @@ const produtos = [
     notasCoracao: "Jasmim, Flor de laranjeira",
     notasFundo: "Baunilha, Caramelo, Âmbar, Almíscar",
     ocasioesUso: "Versátil: dia ou noite",
-    fixacaoProjecao: "Duração de cerca de 6 h · Rastro forte",
+    fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
     descricao: "Cheiro de doce: morango, marshmallow e caramelo com um toque floral. Para quem ama perfumes adocicados e quer deixar um rastro gostoso por onde passa.",
   },
   {
@@ -1122,7 +1127,7 @@ const produtos = [
     notasCoracao: "Cacau, Noz-moscada, Davana",
     notasFundo: "Baunilha bourbon, Âmbar, Vetiver",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro moderado a forte",
     descricao: "Mais doce e aconchegante que o Asad tradicional, com cacau, baunilha e um toque de lavanda. Perfeito para a noite e para os dias frios.",
   },
   {
@@ -1157,7 +1162,7 @@ const produtos = [
     notasCoracao: "Geleia de cereja, Cacau",
     notasFundo: "Baunilha, Patchouli, Âmbar",
     ocasioesUso: "Dia a dia e encontros · combina mais com noites e dias frios",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
     descricao: "Cheiro de cereja e morango com um fundo doce de cacau e baunilha. Um body splash marcante, mais leve que um perfume, para usar no dia a dia.",
   },
   {
@@ -1174,7 +1179,7 @@ const produtos = [
     notasCoracao: "Jasmim, Flor de laranjeira, Heliotrópio",
     notasFundo: "Baunilha, Almíscar, Cashmeran",
     ocasioesUso: "Dia a dia, praia e passeios · ideal para primavera e verão",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
     descricao: "Tropical e refrescante: manga, coco e maracujá com flores e baunilha. Ótimo para usar depois do banho e reaplicar ao longo do dia.",
   },
   {
@@ -1191,7 +1196,7 @@ const produtos = [
     notasCoracao: "",
     notasFundo: "",
     ocasioesUso: "Versátil: dia a dia, trabalho e passeios",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
     descricao: "O cheiro doce e frutado do famoso Yara em versão body splash: frutas tropicais, baunilha e almíscar. Delicado e fácil de usar todo dia.",
   },
 ];
@@ -1390,7 +1395,10 @@ function gavetaHTML(p, fotos) {
     : "";
   const ocasioes = p.ocasioesUso ? secao("Ocasiões de uso", `<p class="info">${esc(p.ocasioesUso)}</p>`) : "";
   const fixacao = p.fixacaoProjecao
-    ? secao("Fixação e projeção", `<p class="info">${esc(p.fixacaoProjecao)}</p>`)
+    ? secao(
+        "Fixação e projeção",
+        `<p class="info">${esc(p.fixacaoProjecao)}</p><p class="nota-pele">A duração varia conforme a pele, o clima e a quantidade aplicada.</p>`,
+      )
     : "";
 
   return `<div class="grab"></div>
