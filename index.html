@@ -501,6 +501,12 @@ nav button.on {
   margin-top: 2px;
   line-height: 1.2;
 }
+.desc {
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #d8d4c9;
+}
 .nt {
   display: flex;
   flex-wrap: wrap;
@@ -1031,7 +1037,8 @@ const avaliacoes = [];
    Textos (campos vazios "" simplesmente não aparecem no app):
    notasPrincipais = notas separadas por vírgula.
    notasTopo / notasCoracao / notasFundo = pirâmide olfativa (opcional).
-   ocasioesUso e fixacaoProjecao = frases curtas. */
+   ocasioesUso e fixacaoProjecao = frases curtas.
+   descricao = texto curto de apresentação (1 ou 2 frases) que aparece abaixo do nome na ficha. */
 const produtos = [
   {
     id: 1,
@@ -1042,12 +1049,13 @@ const produtos = [
     categoria: "Masculino", // Masculino | Feminino | Unissex
     imagem: "asad",
     imagemNotas: "asadNotas",
-    notasPrincipais: "Pimenta, Fava de baunilha, Âmbar, Flor de tabaco, Dry wood, Patchouli",
-    notasTopo: "",
-    notasCoracao: "",
-    notasFundo: "",
+    notasPrincipais: "Pimenta-do-reino, Tabaco, Abacaxi, Café, Íris, Baunilha, Âmbar",
+    notasTopo: "Pimenta-do-reino, Tabaco, Abacaxi",
+    notasCoracao: "Patchouli, Café, Íris",
+    notasFundo: "Baunilha, Âmbar, Madeiras secas, Benjoim, Láudano",
     ocasioesUso: "Mais indicado para a noite e para o clima frio (inverno e outono)",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    descricao: "Picante e adocicado: a pimenta aparece logo de cara e, com o passar das horas, o perfume fica mais doce e amadeirado, com baunilha e âmbar. Para quem quer um perfume marcante, que é notado de longe.",
   },
   {
     id: 2,
@@ -1058,12 +1066,13 @@ const produtos = [
     categoria: "Unissex",
     imagem: "musamam",
     imagemNotas: "musamamNotas",
-    notasPrincipais: "Sândalo, Coco, Especiarias, Ylang Ylang, Bergamota, Almíscar",
-    notasTopo: "",
-    notasCoracao: "",
-    notasFundo: "",
+    notasPrincipais: "Especiarias, Bergamota, Coco, Ylang-ylang, Sândalo, Almíscar",
+    notasTopo: "Especiarias, Bergamota, Laranja",
+    notasCoracao: "Coco, Ylang-ylang, Ambroxan, Mahonial",
+    notasFundo: "Sândalo, Almíscar, Benjoim",
     ocasioesUso: "Versátil: funciona do dia à noite",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    descricao: "Limpo, cremoso e elegante: começa com especiarias e cítricos e termina macio, com sândalo, coco e almíscar. Fácil de usar, vai bem do trabalho ao jantar.",
   },
   {
     id: 3,
@@ -1079,7 +1088,8 @@ const produtos = [
     notasCoracao: "",
     notasFundo: "",
     ocasioesUso: "Ideal para o dia · primavera e verão",
-    fixacaoProjecao: "Duração de cerca de 4 h · Rastro moderado",
+    fixacaoProjecao: "Dura de 4 a 6 h · Rastro moderado",
+    descricao: "Fresco e alegre, com cítricos e hortelã e um fundo levemente doce de baunilha. Ótimo para o calor e para o dia a dia.",
   },
   {
     id: 4,
@@ -1090,13 +1100,13 @@ const produtos = [
     categoria: "Feminino",
     imagem: "yara",
     imagemNotas: "yaraNotas",
-    notasPrincipais:
-      "Strawberry S'mores (marshmallow de morango), Baunilha, Caramelo, Groselha-preta, Âmbar, Almíscar",
-    notasTopo: "",
-    notasCoracao: "",
-    notasFundo: "",
+    notasPrincipais: "Marshmallow de morango, Groselha-preta, Jasmim, Baunilha, Caramelo, Âmbar",
+    notasTopo: "Marshmallow de morango (Strawberry S'mores), Groselha-preta",
+    notasCoracao: "Jasmim, Flor de laranjeira",
+    notasFundo: "Baunilha, Caramelo, Âmbar, Almíscar",
     ocasioesUso: "Versátil: dia ou noite",
-    fixacaoProjecao: "Duração de cerca de 6 h · Rastro forte",
+    fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
+    descricao: "Cheiro de doce: morango, marshmallow e caramelo com um toque floral. Para quem ama perfumes adocicados e quer deixar um rastro gostoso por onde passa.",
   },
   {
     id: 5,
@@ -1107,12 +1117,13 @@ const produtos = [
     categoria: "Masculino",
     imagem: "bourbon",
     imagemNotas: "bourbonNotas",
-    notasPrincipais: "Baunilha, Fava de cacau, Lavanda, Âmbar, Noz-moscada, Mirabelle",
-    notasTopo: "",
-    notasCoracao: "",
-    notasFundo: "",
+    notasPrincipais: "Lavanda, Ameixa mirabelle, Cacau, Noz-moscada, Baunilha bourbon, Âmbar",
+    notasTopo: "Lavanda, Ameixa mirabelle, Pimenta rosa",
+    notasCoracao: "Cacau, Noz-moscada, Davana",
+    notasFundo: "Baunilha bourbon, Âmbar, Vetiver",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
-    fixacaoProjecao: "Duração de cerca de 7 h · Rastro forte",
+    fixacaoProjecao: "Dura de 6 a 8 h · Rastro moderado a forte",
+    descricao: "Mais doce e aconchegante que o Asad tradicional, com cacau, baunilha e um toque de lavanda. Perfeito para a noite e para os dias frios.",
   },
   {
     id: 6,
@@ -1130,6 +1141,7 @@ const produtos = [
     notasFundo: "Pralinê, Sândalo, Âmbar",
     ocasioesUso: "Versátil: dia a dia, trabalho, encontros casuais e saídas noturnas",
     fixacaoProjecao: "Eau de Parfum · perfil frutado floral, adocicado e cremoso · tamanho de bolsa",
+    descricao: "Frutado e cremoso: começa com lichia doce, fica floral e delicado com a íris e termina com cheiro de pralinê. Pequeno, cabe na bolsa e vai com você o dia todo.",
   },
   {
     id: 7,
@@ -1145,7 +1157,8 @@ const produtos = [
     notasCoracao: "Geleia de cereja, Cacau",
     notasFundo: "Baunilha, Patchouli, Âmbar",
     ocasioesUso: "Dia a dia e encontros · combina mais com noites e dias frios",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    descricao: "Cheiro de cereja e morango com um fundo doce de cacau e baunilha. Um body splash marcante, mais leve que um perfume, para usar no dia a dia.",
   },
   {
     id: 8,
@@ -1161,7 +1174,8 @@ const produtos = [
     notasCoracao: "Jasmim, Flor de laranjeira, Heliotrópio",
     notasFundo: "Baunilha, Almíscar, Cashmeran",
     ocasioesUso: "Dia a dia, praia e passeios · ideal para primavera e verão",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    descricao: "Tropical e refrescante: manga, coco e maracujá com flores e baunilha. Ótimo para usar depois do banho e reaplicar ao longo do dia.",
   },
   {
     id: 9,
@@ -1177,7 +1191,8 @@ const produtos = [
     notasCoracao: "",
     notasFundo: "",
     ocasioesUso: "Versátil: dia a dia, trabalho e passeios",
-    fixacaoProjecao: "Body splash (perfume mist): mais leve que o perfume, reaplique ao longo do dia",
+    fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    descricao: "O cheiro doce e frutado do famoso Yara em versão body splash: frutas tropicais, baunilha e almíscar. Delicado e fácil de usar todo dia.",
   },
 ];
 
@@ -1375,7 +1390,10 @@ function gavetaHTML(p, fotos) {
     : "";
   const ocasioes = p.ocasioesUso ? secao("Ocasiões de uso", `<p class="info">${esc(p.ocasioesUso)}</p>`) : "";
   const fixacao = p.fixacaoProjecao
-    ? secao("Fixação e projeção", `<p class="info">${esc(p.fixacaoProjecao)}</p>`)
+    ? secao(
+        "Fixação e projeção",
+        `<p class="info">${esc(p.fixacaoProjecao)}</p>`,
+      )
     : "";
 
   return `<div class="grab"></div>
@@ -1383,6 +1401,7 @@ function gavetaHTML(p, fotos) {
   ${pontos}
   <p class="hintz">Toque na foto para ampliar</p>
   <div class="ttl"><div><small>${esc(marcaVolume(p))}</small><h3>${esc(p.nome)}</h3></div><span class="price" style="font-size:22px">${brl(p.preco)}</span></div>
+  ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
   ${notas}
   ${piramide}
   ${ocasioes}
