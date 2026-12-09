@@ -54,6 +54,16 @@ const marcaVolume = (p) => [p.marca, p.volume].filter(Boolean).join(" · ");
 const linkWhatsApp = (texto) => `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
 const LINK_INSTAGRAM = `https://ig.me/m/${INSTAGRAM_USUARIO}`;
 
+/** Contador de visitas (GoatCounter): registra um evento com nome legível no painel.
+    Se o contador não carregou (bloqueador de anúncio, sem internet), não faz nada. */
+function registrar(evento) {
+  try {
+    window.goatcounter?.count?.({ path: evento, title: evento, event: true });
+  } catch {
+    /* o site segue funcionando mesmo sem o contador */
+  }
+}
+
 /* ---------- 2. ESTADO (o que o app guarda enquanto está aberto) ---------- */
 const QTD_MAX = 20; // limite de unidades por perfume
 const TOAST_MS = 2600; // tempo que o aviso fica na tela
@@ -222,6 +232,7 @@ function abrirGaveta(id) {
   estado.qtd = 1;
   estado.focoAntesDaGaveta = document.activeElement;
   const fotos = [p.imagem, p.imagemNotas].filter(Boolean).map(foto);
+  registrar("Ficha: " + p.nome);
   const sheet = $("sheet");
   sheet.innerHTML = gavetaHTML(p, fotos);
   atualizarTotalGaveta();
@@ -306,6 +317,7 @@ function adicionarAoCarrinho() {
   const item = estado.carrinho.find((x) => x.id === atual.id);
   if (item) item.q = Math.min(QTD_MAX, item.q + qtd);
   else estado.carrinho.push({ id: atual.id, q: qtd });
+  registrar("Carrinho: " + atual.nome);
   renderCarrinho();
   fecharGaveta();
   toast("Adicionado ao carrinho ✅");
@@ -506,11 +518,13 @@ const abrirLink = (url) => location.assign(url);
 function finalizarNoWhatsApp() {
   const texto = resumoPedido();
   copiar(texto);
+  registrar("Pedido pelo WhatsApp");
   abrirLink(linkWhatsApp(texto));
 }
 
 /** Direct: o Instagram não aceita texto pronto no link, então copia o pedido, avisa e abre o Direct. */
 async function finalizarNoDirect() {
+  registrar("Pedido pelo Direct");
   const ok = await copiar(resumoPedido());
   toast(ok ? "Pedido copiado! Cole no Direct ✅" : "Copie o pedido e envie no Direct");
   setTimeout(() => abrirLink(LINK_INSTAGRAM), 900);
@@ -768,6 +782,8 @@ function iniciar() {
   $("loja").textContent = NOME_LOJA;
   $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda.");
   $("ai").href = LINK_INSTAGRAM;
+  $("aw").addEventListener("click", () => registrar("Atendimento: WhatsApp"));
+  $("ai").addEventListener("click", () => registrar("Atendimento: Direct"));
   // faixa de confiança: o valor do frete grátis vem da configuração
   if (FRETE_GRATIS_ACIMA < 999999) $("trustFrete").textContent = `✓ Frete grátis acima de ${brl(FRETE_GRATIS_ACIMA).replace(",00", "")}`;
   else $("trustFrete").remove();
