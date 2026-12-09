@@ -48,6 +48,13 @@ Os campos estão explicados no começo de `js/produtos.js`. Campo vazio `""` nã
 - O frete é uma **estimativa** por região do CEP (tabela em `js/loja.js`). Confira sempre o valor antes de cobrar.
 - O pedido chega como texto no WhatsApp ou Direct e o cliente pode editar esse texto. Confira os preços.
 
+## Contador de visitas
+
+O GoatCounter (script no fim do `index.html`) conta visitas e alguns cliques: ficha aberta,
+item no carrinho, pedido pelo WhatsApp/Direct e botões de atendimento. Os números ficam em
+https://arabianessence0.goatcounter.com e só você vê (deixe "Allow public stats" desligado).
+Os eventos são enviados pela função `registrar()` em `js/app.js`.
+
 ## Como as peças se ligam
 
 `index.html` carrega, nesta ordem: `css/estilo.css`, `js/loja.js`, `js/produtos.js` e por último `js/app.js`,
