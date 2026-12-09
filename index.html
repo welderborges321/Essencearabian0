@@ -42,7 +42,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
     <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#0e0e10" />
+    <meta name="theme-color" content="#110d0a" />
 
     <!-- Segurança: não envia o endereço da página a outros sites; bloqueia plugins, <base> e formulários externos -->
     <meta name="referrer" content="no-referrer" />
@@ -57,18 +57,35 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin />
 
     <style>
+/* === 0. FONTES — Cinzel (títulos) e Manrope (textos), arquivos na pasta fonts/ === */
+@font-face {
+  font-family: "Cinzel";
+  src: url(fonts/cinzel.woff2) format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url(fonts/manrope.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 /* === 1. BASE — variáveis de cor, reset e moldura do app (celular = tela cheia; computador = janela central) === */
 :root {
   color-scheme: dark;
-  --bg: #0e0e10;
-  --card: #1a1a1e;
-  --card2: #242429;
-  --gold: #d4af37;
-  --gold2: #f1d77a;
-  --tx: #f5f1e8;
-  --mut: #9d998e;
+  --bg: #110d0a;
+  --card: #1a1410;
+  --card2: #251c15;
+  --gold: #d1a954;
+  --gold2: #ecd08e;
+  --tx: #f4ece0;
+  --mut: #a39581;
+  --linha: #d1a95426; /* fio dourado suave das bordas */
   --ok: #3ecf8e;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -814,6 +831,396 @@ textarea.search {
   outline-offset: 2px;
 }
 
+/* === 16. VISUAL "VITRINE OUD" — arcos árabes, Cinzel nos títulos, lista com notas === */
+body {
+  font-family: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #070504;
+}
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+header {
+  background: var(--bg);
+  border-bottom: 1px solid var(--linha);
+  padding: 12px 18px;
+}
+.logo {
+  font-family: Cinzel, serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+.logo img {
+  width: 40px;
+  height: 40px;
+}
+.logo small {
+  font-family: Manrope, sans-serif;
+  letter-spacing: 0.06em;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border-color: #d1a95455;
+}
+.badge svg,
+nav svg,
+.sbox svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* 16a. Abertura em arco */
+.hero {
+  text-align: center;
+  margin: 4px 6px 16px;
+  padding: 20px 22px 18px;
+  border-radius: 160px 160px 24px 24px;
+  border: 1px solid #d1a95455;
+  background:
+    radial-gradient(70% 55% at 50% 0%, #d1a95433, transparent 70%),
+    radial-gradient(#d1a9541f 1px, transparent 1.6px) 0 0 / 14px 14px,
+    #140f0b;
+}
+.hero img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #d1a95466,
+    0 0 30px #d1a95433;
+}
+.hero .eyebrow {
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.hero h1 {
+  font-family: Cinzel, serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 6px 0;
+  color: var(--gold2);
+}
+.hero .lead {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c3b6a2;
+}
+.trust {
+  display: flex;
+  justify-content: flex-start; /* centralizado pelas margens abaixo: assim, em tela estreita, o começo não fica cortado */
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin: 0 0 14px;
+}
+.trust span:first-child {
+  margin-left: auto;
+}
+.trust span:last-child {
+  margin-right: auto;
+}
+.trust span::first-letter {
+  color: var(--gold);
+}
+
+/* 16b. Busca e filtros (controle segmentado) */
+.sbox {
+  position: relative;
+  display: block;
+}
+.sbox svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  color: var(--mut);
+  pointer-events: none;
+}
+.search {
+  background: var(--card);
+  border-color: var(--linha);
+}
+.sbox .search {
+  padding-left: 44px;
+}
+.chips {
+  gap: 0;
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  padding: 4px;
+  margin: 12px 0 16px;
+}
+.chip {
+  flex: 1 0 auto;
+  text-align: center;
+  border: 0;
+  background: none;
+  padding: 9px 10px;
+}
+.chip.on {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1c130a;
+}
+
+/* 16c. Lista de perfumes: foto em arco + nome + 3 notas + preço */
+.grid {
+  grid-template-columns: 1fr;
+}
+.card {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  background: linear-gradient(90deg, #1d1611, #16110d);
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  padding: 10px;
+}
+.card img {
+  width: 104px;
+  flex: none;
+  aspect-ratio: 4/5;
+  border-radius: 60px 60px 14px 14px;
+}
+.card div {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px 4px;
+  min-width: 0;
+}
+.card small {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+}
+.card b {
+  font-family: Cinzel, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 5px 0 6px;
+}
+.card .cn {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+  line-height: 1.4;
+}
+.card .price {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 17px;
+}
+h2 {
+  font-family: Cinzel, serif;
+  font-weight: 600;
+  color: var(--gold2);
+}
+
+/* 16d. Menu inferior com ícones de linha */
+nav {
+  background: #0d0a08;
+  border-top: 1px solid var(--linha);
+}
+nav button span {
+  font-size: 0;
+  line-height: 0;
+}
+nav svg {
+  width: 24px;
+  height: 24px;
+}
+nav button.on {
+  color: var(--gold2);
+}
+
+/* 16e. Ficha do perfume */
+#sheet {
+  background: #15100c;
+  border-top: 1px solid #d1a95455;
+}
+.gal {
+  border-radius: 180px 180px 22px 22px;
+  border: 1px solid #d1a95444;
+}
+.ttl {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+}
+.ttl small {
+  color: var(--gold);
+  letter-spacing: 0.16em;
+}
+.ttl h3 {
+  font-family: Cinzel, serif;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--gold2);
+  margin-top: 4px;
+}
+.ttl .price {
+  display: block;
+  margin-top: 6px;
+  font-size: 21px !important;
+  color: var(--tx);
+}
+.desc {
+  text-align: center;
+  color: #d6cbbb;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+.sec {
+  margin-top: 22px;
+}
+.sec h4 {
+  font-family: Cinzel, serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-align: center;
+}
+.sec h4::before,
+.sec h4::after {
+  content: " ◆ ";
+  font-size: 8px;
+  vertical-align: 2px;
+  opacity: 0.7;
+}
+.nt {
+  justify-content: center;
+}
+.nt span {
+  background: #d1a95414;
+  border: 1px solid #d1a95433;
+}
+.pyr div {
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  font-size: 14px;
+  color: #e3d8c7;
+}
+.info {
+  color: #d6cbbb;
+  font-size: 14px;
+}
+.sec .info {
+  text-align: center;
+}
+#bx {
+  margin-top: 18px;
+}
+/* barra de compra sempre visível no pé da ficha */
+.buybar {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px -18px calc(-20px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #15100cee;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--linha);
+  z-index: 2;
+}
+.buybar .qty {
+  flex: none;
+}
+.buybar .btn {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  padding: 15px 18px;
+}
+.buybar #tt {
+  font-weight: 800;
+}
+
+/* 16f. Carrinho e atendimento */
+.item,
+.box,
+.rv {
+  background: var(--card);
+  border-color: var(--linha);
+  border-radius: 18px;
+}
+.box h4 {
+  font-family: Cinzel, serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+}
+.item img {
+  border-radius: 28px 28px 10px 10px;
+}
+.ln.t {
+  border-color: var(--linha);
+}
+
+/* 16g. Celulares bem estreitos (até 359 px, ex.: iPhone SE 1ª geração) */
+@media (max-width: 359px) {
+  .badge {
+    display: none; /* o "100% originais" já aparece na faixa de confiança */
+  }
+  .hero {
+    padding: 16px 14px 14px;
+  }
+  .hero img {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 20px;
+  }
+  .hero .lead {
+    font-size: 12px;
+  }
+  .chip {
+    padding: 9px 8px;
+    font-size: 12.5px;
+  }
+  .card img {
+    width: 88px;
+  }
+  .buybar {
+    gap: 8px;
+  }
+  .buybar .qty {
+    gap: 8px;
+  }
+  .buybar .qty button {
+    width: 32px;
+    height: 32px;
+  }
+  .buybar .btn {
+    padding: 14px 12px;
+    font-size: 14px;
+  }
+}
+
 /* === 15. COMPUTADOR (telas largas) — precisa ficar por último para sobrescrever o layout de celular === */
 @media (min-width: 900px) {
   #app {
@@ -882,6 +1289,44 @@ textarea.search {
   #toast {
     top: 90px;
   }
+  /* visual Vitrine Oud no computador: abertura mais larga e lista em 2 colunas */
+  .hero {
+    max-width: 760px;
+    margin: 4px auto 18px;
+    padding: 28px 40px 24px;
+    border-radius: 240px 240px 28px 28px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .trust {
+    font-size: 13px;
+    gap: 22px;
+  }
+  .search {
+    max-width: none;
+  }
+  .sbox {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .chips {
+    max-width: 520px;
+    margin: 14px auto 22px;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+  }
+  .card img {
+    width: 130px;
+  }
+  .card b {
+    font-size: 18px;
+  }
 }
     </style>
   </head>
@@ -892,14 +1337,17 @@ textarea.search {
       <!-- Cabeçalho fixo -->
       <header>
         <div class="logo"><img src="img/logo.webp" alt="" width="44" height="44" /><div><span id="loja"></span><small>Perfumaria árabe original</small></div></div>
-        <div class="badge">🛡️ 100% Original</div>
+        <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.4 3 8.3 7 10 4-1.7 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>100% Original</div>
       </header>
 
       <!-- Conteúdo: uma "aba" visível por vez -->
       <main>
         <!-- Aba 0: Catálogo (busca, filtros e cards — preenchidos pelo JavaScript) -->
         <section class="tab on" id="t0">
-          <input class="search" id="q" type="search" placeholder="🔍 Buscar perfume, marca ou nota…" />
+          <!-- Abertura em arco -->
+          <div class="hero"><img src="img/logo.webp" alt="" width="56" height="56" /><p class="eyebrow">Perfumaria árabe original</p><h1>A essência do Oriente</h1><p class="lead">Lattafa, Armaf, French Avenue e Al Wataniah, com notas explicadas para você escolher sem errar.</p></div>
+          <div class="trust" id="trust"><span>✓ 100% originais</span><span id="trustFrete"></span><span>✓ Pix ou cartão</span></div>
+          <label class="sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input class="search" id="q" type="search" placeholder="Buscar perfume, marca ou nota" aria-label="Buscar perfume, marca ou nota" /></label>
           <div class="chips" id="chips"></div>
           <div class="grid" id="grid"></div>
         </section>
@@ -924,9 +1372,9 @@ textarea.search {
 
       <!-- Menu inferior -->
       <nav>
-        <button class="on" data-t="0"><span>🧴</span>Catálogo</button>
-        <button data-t="2"><span>💬</span>Atendimento</button>
-        <button data-t="3"><span>🛒</span>Carrinho<em id="bd"></em></button>
+        <button class="on" data-t="0"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v3.2a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-8.2a5 5 0 0 0-3-4.6V3"/><path d="M7 13h10"/></svg></span>Catálogo</button>
+        <button data-t="2"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>Atendimento</button>
+        <button data-t="3"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></span>Carrinho<em id="bd"></em></button>
       </nav>
 
       <!-- Camadas por cima da tela: fundo escuro, gaveta do perfume, aviso e foto ampliada -->
@@ -1429,8 +1877,17 @@ function renderChips() {
     .join("");
 }
 
+/** As 3 primeiras notas principais, para mostrar no card ("Pimenta · Tabaco · Abacaxi"). */
+const tresNotas = (p) =>
+  (p.notasPrincipais || "")
+    .split(",")
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(" · ");
+
 const cardHTML = (p) =>
-  `<div class="card" role="button" tabindex="0" aria-label="${esc(p.nome)}, ${brl(p.preco)}" data-id="${p.id}"><img src="${esc(miniatura(p.imagem))}" alt="${esc(p.nome)}" loading="lazy" decoding="async"><div><small>${esc(marcaVolume(p))}</small><b>${esc(p.nome)}</b><span class="price">${brl(p.preco)}</span></div></div>`;
+  `<div class="card" role="button" tabindex="0" aria-label="${esc(p.nome)}, ${brl(p.preco)}" data-id="${p.id}"><img src="${esc(miniatura(p.imagem))}" alt="${esc(p.nome)}" loading="lazy" decoding="async"><div><small>${esc(marcaVolume(p))}</small><b>${esc(p.nome)}</b><em class="cn">${esc(tresNotas(p))}</em><span class="price">${brl(p.preco)}</span></div></div>`;
 
 /** Tudo que a busca considera: nome, marca e notas olfativas (sem acento, minúsculas). */
 const textoDeBusca = (p) =>
@@ -1516,10 +1973,8 @@ function gavetaHTML(p, fotos) {
   ${piramide}
   ${ocasioes}
   ${fixacao}
-  <div class="sec row"><h4 style="margin:0">Quantidade</h4><div class="qty"><button id="mn" aria-label="Diminuir quantidade">−</button><b id="qv">1</b><button id="pl" aria-label="Aumentar quantidade">+</button></div></div>
-  <div class="sec row"><span class="sub" style="margin:0">Total</span><span class="price" id="tt" style="font-size:24px"></span></div>
-  <button class="btn gold" id="ba">🛒 Adicionar ao carrinho</button>
-  <button class="btn outline" id="bx">Continuar comprando</button>`;
+  <button class="btn outline" id="bx">Continuar comprando</button>
+  <div class="buybar"><div class="qty"><button id="mn" aria-label="Diminuir quantidade">−</button><b id="qv">1</b><button id="pl" aria-label="Aumentar quantidade">+</button></div><button class="btn gold" id="ba"><span>Adicionar</span><span id="tt"></span></button></div>`;
 }
 
 function abrirGaveta(id) {
@@ -2075,6 +2530,9 @@ function iniciar() {
   $("loja").textContent = NOME_LOJA;
   $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda.");
   $("ai").href = LINK_INSTAGRAM;
+  // faixa de confiança: o valor do frete grátis vem da configuração
+  if (FRETE_GRATIS_ACIMA < 999999) $("trustFrete").textContent = `✓ Frete grátis acima de ${brl(FRETE_GRATIS_ACIMA).replace(",00", "")}`;
+  else $("trustFrete").remove();
 
   // comportamentos fixos
   ligarAbas();
