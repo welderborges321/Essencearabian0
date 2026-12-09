@@ -16,7 +16,31 @@
 <html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <title>Arabian Essence</title>
+    <title>Arabian Essence | Perfumes Árabes Originais: Lattafa, Armaf e mais</title>
+    <meta name="description" content="Catálogo de perfumes árabes 100% originais: Lattafa, Armaf, French Avenue e Al Wataniah. Veja notas, preços e peça pelo WhatsApp ou Direct, com frete calculado na hora." />
+    <link rel="canonical" href="https://welderborges321.github.io/Essencearabian0/" />
+
+    <!-- Prévia do link no WhatsApp, Instagram, Facebook e afins (imagem 1200×630 em img/capa.jpg) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="Arabian Essence" />
+    <meta property="og:title" content="Arabian Essence · Perfumaria árabe original" />
+    <meta property="og:description" content="Lattafa, Armaf, French Avenue e Al Wataniah. Veja notas e preços e peça pelo WhatsApp ou Direct." />
+    <meta property="og:url" content="https://welderborges321.github.io/Essencearabian0/" />
+    <meta property="og:image" content="https://welderborges321.github.io/Essencearabian0/img/capa.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo Arabian Essence e perfumes árabes" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Arabian Essence · Perfumaria árabe original" />
+    <meta name="twitter:description" content="Lattafa, Armaf, French Avenue e Al Wataniah. Veja notas e preços e peça pelo WhatsApp ou Direct." />
+    <meta name="twitter:image" content="https://welderborges321.github.io/Essencearabian0/img/capa.jpg" />
+
+    <!-- Ícones: aba do navegador e tela inicial do celular (cabeça do cavalo dourada) -->
+    <link rel="icon" href="favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png" />
+    <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0e0e10" />
 
@@ -32,7 +56,7 @@
     <meta name="apple-mobile-web-app-title" content="Arabian Essence" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <link rel="manifest" href='data:application/manifest+json,{"name":"Arabian Essence","short_name":"Arabian Essence","start_url":".","display":"standalone","background_color":"#0e0e10","theme_color":"#0e0e10","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 fill=%27%230e0e10%27/%3E%3Ctext x=%2750%27 y=%2770%27 font-size=%2760%27 text-anchor=%27middle%27%3E🧴%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml"}]}'>
+    <link rel="manifest" href="manifest.webmanifest" />
 
     <style>
 /* === 1. BASE — variáveis de cor, reset e moldura do app (celular = tela cheia; computador = janela central) === */
@@ -103,11 +127,21 @@ header {
   border-bottom: 1px solid #26262b;
 }
 .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 15px;
   color: var(--gold);
+}
+.logo img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px #d4af3766;
 }
 .logo small {
   display: block;
@@ -857,7 +891,7 @@ textarea.search {
     <div id="app">
       <!-- Cabeçalho fixo -->
       <header>
-        <div class="logo"><span id="loja"></span><small>Perfumaria árabe original</small></div>
+        <div class="logo"><img src="img/logo.webp" alt="" width="44" height="44" /><div><span id="loja"></span><small>Perfumaria árabe original</small></div></div>
         <div class="badge">🛡️ 100% Original</div>
       </header>
 
@@ -2039,7 +2073,6 @@ function ligarTeclado() {
 function iniciar() {
   // textos e links da loja
   $("loja").textContent = NOME_LOJA;
-  document.title = NOME_LOJA;
   $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda.");
   $("ai").href = LINK_INSTAGRAM;
 
