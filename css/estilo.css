@@ -1,0 +1,1123 @@
+/* =====================================================================
+   ARABIAN ESSENCE — aparência do site (visual "Vitrine Oud")
+
+   Índice (procure pelo número):
+     1  Fontes                       9  Ficha do perfume (gaveta)
+     2  Cores e base                 10 Carrinho
+     3  Cabeçalho                    11 Avaliações
+     4  Abertura em arco e faixa     12 Dados de entrega
+     5  Busca e filtros              13 Aviso temporário (toast)
+     6  Lista de perfumes            14 Acessibilidade
+     7  Títulos e botões             15 Celulares bem estreitos
+     8  Menu inferior                16 Computador (telas largas)
+
+   Para trocar uma cor do site inteiro, mude as variáveis da seção 2.
+   ===================================================================== */
+
+/* === 1. FONTES — Cinzel (títulos) e Manrope (textos), arquivos na pasta fonts/ === */
+@font-face {
+  font-family: "Cinzel";
+  src: url(../fonts/cinzel.woff2) format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url(../fonts/manrope.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* === 2. CORES E BASE — reset e moldura do app (celular = tela cheia; computador = janela central) === */
+:root {
+  color-scheme: dark;
+  --bg: #110d0a; /* fundo do app */
+  --card: #1a1410; /* fundo dos cartões */
+  --card2: #251c15; /* fundo de destaques dentro dos cartões */
+  --gold: #d1a954; /* dourado principal */
+  --gold2: #ecd08e; /* dourado claro (preços e títulos) */
+  --tx: #f4ece0; /* texto */
+  --mut: #a39581; /* texto apagado */
+  --linha: #d1a95426; /* fio dourado suave das bordas */
+  --ok: #3ecf8e; /* verde do aviso */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  height: 100%;
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  height: 100%;
+  background: #070504;
+  color: var(--tx);
+  font-family: Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+}
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+#app {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  height: 100%;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (min-width: 500px) {
+  #app {
+    height: min(900px, 96%);
+    margin: auto;
+    border-radius: 32px;
+    border: 1px solid #2c2c32;
+    box-shadow: 0 20px 80px #000;
+  }
+}
+/* área que rola, com uma "aba" visível por vez */
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 16px 24px;
+  -webkit-overflow-scrolling: touch;
+}
+.tab {
+  display: none;
+}
+.tab.on {
+  display: block;
+}
+/* ícones de linha (selo, busca e menu) */
+.badge svg,
+nav svg,
+.sbox svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* === 3. CABEÇALHO === */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--linha);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: Cinzel, serif;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 16px;
+  color: var(--gold);
+}
+.logo img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px #d4af3766;
+}
+.logo small {
+  display: block;
+  font-family: Manrope, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--mut);
+  font-size: 11px;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  border: 1px solid #d1a95455;
+  color: var(--gold2);
+  padding: 5px 9px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.badge svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* === 4. ABERTURA EM ARCO E FAIXA DE CONFIANÇA === */
+.hero {
+  text-align: center;
+  margin: 4px 6px 16px;
+  padding: 20px 22px 18px;
+  border-radius: 160px 160px 24px 24px;
+  border: 1px solid #d1a95455;
+  background:
+    radial-gradient(70% 55% at 50% 0%, #d1a95433, transparent 70%),
+    radial-gradient(#d1a9541f 1px, transparent 1.6px) 0 0 / 14px 14px,
+    #140f0b;
+}
+.hero img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #d1a95466,
+    0 0 30px #d1a95433;
+}
+.hero .eyebrow {
+  margin-top: 10px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.hero h1 {
+  font-family: Cinzel, serif;
+  font-size: 23px;
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 6px 0;
+  color: var(--gold2);
+}
+.hero .lead {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #c3b6a2;
+}
+.trust {
+  display: flex;
+  justify-content: flex-start; /* centralizado pelas margens abaixo: assim, em tela estreita, o começo não fica cortado */
+  gap: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  font-size: 11.5px;
+  color: var(--mut);
+  margin: 0 0 14px;
+}
+.trust span:first-child {
+  margin-left: auto;
+}
+.trust span:last-child {
+  margin-right: auto;
+}
+.trust span::first-letter {
+  color: var(--gold);
+}
+
+/* === 5. BUSCA E FILTROS (controle segmentado) === */
+.search {
+  width: 100%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--linha);
+  background: var(--card);
+  color: var(--tx);
+  font-size: 15px;
+  outline: none;
+}
+.search:focus {
+  border-color: var(--gold);
+}
+.sbox {
+  position: relative;
+  display: block;
+}
+.sbox svg {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 19px;
+  height: 19px;
+  color: var(--mut);
+  pointer-events: none;
+}
+.sbox .search {
+  padding-left: 44px;
+}
+.chips {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 99px;
+  padding: 4px;
+  margin: 12px 0 16px;
+}
+.chip {
+  flex: 1 0 auto;
+  text-align: center;
+  padding: 9px 10px;
+  border-radius: 99px;
+  background: none;
+  color: var(--mut);
+  border: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chip.on {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #1c130a;
+  font-weight: 700;
+}
+
+/* === 6. LISTA DE PERFUMES — foto em arco + nome + 3 notas + preço === */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.card {
+  display: flex;
+  gap: 14px;
+  align-items: stretch;
+  background: linear-gradient(90deg, #1d1611, #16110d);
+  border: 1px solid var(--linha);
+  border-radius: 22px;
+  padding: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.card:active {
+  transform: scale(0.97);
+}
+.card img {
+  width: 104px;
+  flex: none;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  display: block;
+  border-radius: 60px 60px 14px 14px;
+  background: var(--card2);
+}
+.card div {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px 4px;
+  min-width: 0;
+}
+.card small {
+  color: var(--gold);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.card b {
+  display: block;
+  font-family: Cinzel, serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 5px 0 6px;
+}
+.card .cn {
+  font-style: normal;
+  font-size: 12.5px;
+  color: var(--mut);
+  line-height: 1.4;
+}
+.price {
+  color: var(--gold2);
+  font-weight: 800;
+  font-size: 16px;
+}
+.card .price {
+  margin-top: auto;
+  padding-top: 8px;
+  font-size: 17px;
+}
+.empty {
+  text-align: center;
+  color: var(--mut);
+  padding: 40px 0;
+  grid-column: 1/-1;
+}
+
+/* === 7. TÍTULOS E BOTÕES === */
+h2 {
+  font-family: Cinzel, serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--gold2);
+  margin-bottom: 4px;
+}
+.sub {
+  color: var(--mut);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 15px;
+  border-radius: 14px;
+  border: 0;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  text-decoration: none;
+  margin-top: 10px;
+}
+.wa {
+  background: #25d366;
+  color: #06240f;
+}
+.ig {
+  background: linear-gradient(45deg, #f09433, #dc2743, #bc1888);
+  color: #fff;
+}
+.gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #111;
+}
+.outline {
+  background: transparent;
+  border: 1.5px solid var(--gold);
+  color: var(--gold2);
+}
+
+/* === 8. MENU INFERIOR (abas) e contador do carrinho === */
+nav {
+  display: flex;
+  background: #0d0a08;
+  border-top: 1px solid var(--linha);
+  padding: 6px 8px 8px;
+}
+nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+  color: var(--mut);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  padding: 6px;
+  cursor: pointer;
+  position: relative;
+}
+nav button span {
+  font-size: 0;
+  line-height: 0;
+}
+nav svg {
+  width: 24px;
+  height: 24px;
+}
+nav button.on {
+  color: var(--gold2);
+}
+/* bolinha com a quantidade de itens no carrinho */
+#bd {
+  display: none;
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  min-width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  background: var(--gold);
+  color: #111;
+  font: 700 11px/18px system-ui;
+  text-align: center;
+  padding: 0 5px;
+  font-style: normal;
+}
+
+/* === 9. FICHA DO PERFUME (gaveta que sobe de baixo) === */
+/* 9a. Fundo escuro e gaveta */
+#ov {
+  position: fixed; /* tela inteira: no computador, clicar nas laterais também fecha a ficha */
+  inset: 0;
+  background: #000a;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.25s;
+  z-index: 10;
+}
+#ov.on {
+  opacity: 1;
+  pointer-events: auto;
+}
+#sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 92%;
+  overflow-y: auto;
+  background: #15100c;
+  border-top: 1px solid #d1a95455;
+  border-radius: 26px 26px 0 0;
+  transform: translateY(100%);
+  visibility: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s linear 0.32s;
+  z-index: 11;
+  padding: 10px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+#sheet.on {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
+    visibility 0s;
+}
+.grab {
+  width: 44px;
+  height: 5px;
+  background: #3a3a42;
+  border-radius: 9px;
+  margin: 0 auto 12px;
+}
+
+/* 9b. Galeria de fotos (apresentação + notas olfativas) */
+.galw {
+  position: relative;
+}
+.gal {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  border-radius: 180px 180px 22px 22px;
+  border: 1px solid #d1a95444;
+  scrollbar-width: none;
+  background: var(--card2);
+}
+.gal::-webkit-scrollbar {
+  display: none;
+}
+.sl {
+  position: relative;
+  flex: 0 0 100%;
+  scroll-snap-align: center;
+  height: min(92vw, 52vh, 480px);
+  cursor: zoom-in;
+}
+.sl img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.sl.ct img {
+  object-fit: contain;
+}
+.cap {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  background: #000b;
+  color: var(--gold2);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  letter-spacing: 0.04em;
+}
+.ar {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: #000a;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  padding-bottom: 3px;
+}
+.ar.l {
+  left: 8px;
+}
+.ar.r {
+  right: 8px;
+}
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+.dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 9px;
+  background: #3a3a42;
+  transition: 0.2s;
+}
+.dots i.on {
+  width: 18px;
+  background: var(--gold);
+}
+.hintz {
+  text-align: center;
+  font-size: 11px;
+  color: var(--mut);
+  margin-top: 6px;
+}
+
+/* 9c. Foto ampliada (lightbox) */
+#lb {
+  position: absolute;
+  inset: 0;
+  background: #000e;
+  z-index: 40;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  touch-action: pinch-zoom;
+}
+#lb.on {
+  display: flex;
+}
+#lb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+#lbx {
+  position: absolute;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  right: 14px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 0;
+  background: #fff2;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* 9d. Nome, preço e descrição */
+.ttl {
+  text-align: center;
+  margin-top: 16px;
+}
+.ttl small {
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  font-size: 11px;
+}
+.ttl h3 {
+  font-family: Cinzel, serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--gold2);
+  margin-top: 4px;
+}
+.ttl .price {
+  display: block;
+  margin-top: 6px;
+  font-size: 21px;
+  color: var(--tx);
+}
+.desc {
+  margin-top: 10px;
+  text-align: center;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #d6cbbb;
+}
+
+/* 9e. Blocos de informação (notas, pirâmide, ocasiões, fixação) */
+.sec {
+  margin-top: 22px;
+}
+.sec h4 {
+  font-family: Cinzel, serif;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.sec h4::before,
+.sec h4::after {
+  content: " ◆ ";
+  font-size: 8px;
+  vertical-align: 2px;
+  opacity: 0.7;
+}
+.nt {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.nt span {
+  background: #d1a95414;
+  border: 1px solid #d1a95433;
+  border-radius: 99px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  color: #e8e4d8;
+}
+.pyr {
+  display: grid;
+  gap: 8px;
+}
+.pyr div {
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-size: 14px;
+  color: #e3d8c7;
+}
+.pyr b {
+  display: block;
+  color: var(--gold2);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2px;
+}
+.info {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #d6cbbb;
+}
+.sec .info {
+  text-align: center;
+}
+
+/* 9f. "Continuar comprando" e barra de compra sempre visível no pé da ficha */
+#bx {
+  margin-top: 18px;
+}
+.buybar {
+  position: sticky;
+  bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 14px -18px calc(-20px - env(safe-area-inset-bottom, 0px));
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: #15100cee;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid var(--linha);
+  z-index: 2;
+}
+.buybar .qty {
+  flex: none;
+}
+.buybar .btn {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  padding: 15px 18px;
+}
+.buybar #tt {
+  font-weight: 800;
+}
+/* seletor de quantidade − 1 + (ficha e carrinho) */
+.qty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card2);
+  border-radius: 99px;
+  padding: 4px;
+}
+.qty button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bg);
+  color: var(--gold2);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* === 10. CARRINHO (itens, frete, pagamento e totais) === */
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+.item img {
+  width: 56px;
+  height: 56px;
+  border-radius: 28px 28px 10px 10px;
+  object-fit: cover;
+}
+.item .nm {
+  flex: 1;
+  font-size: 14px;
+}
+.item small {
+  display: block;
+  color: var(--mut);
+  margin-top: 2px;
+}
+.item .qty button {
+  width: 30px;
+  height: 30px;
+  font-size: 16px;
+}
+.box {
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.box h4 {
+  font-family: Cinzel, serif;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.cep {
+  display: flex;
+  gap: 8px;
+}
+.cep .btn {
+  width: auto;
+  margin: 0;
+  padding: 0 18px;
+}
+.pays {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pay {
+  padding: 11px 4px;
+  text-align: center;
+  font-size: 12px;
+  border-radius: 12px;
+  background: var(--card2);
+  border: 1.5px solid transparent;
+  color: var(--mut);
+  cursor: pointer;
+}
+.pay.on {
+  border-color: var(--gold);
+  color: var(--gold2);
+  font-weight: 700;
+}
+.ln {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 4px 0;
+  color: #d8d4c9;
+}
+.ln.t {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--gold2);
+  border-top: 1px solid var(--linha);
+  margin-top: 6px;
+  padding-top: 10px;
+}
+.hint {
+  font-size: 12px;
+  color: var(--gold2);
+  margin-top: 8px;
+}
+
+/* === 11. AVALIAÇÕES (aba Atendimento) === */
+#rev .sec {
+  margin-top: 24px;
+}
+.stars {
+  margin: 8px 0;
+}
+.stars button {
+  background: none;
+  border: 0;
+  font-size: 28px;
+  color: #4a4a52;
+  cursor: pointer;
+}
+.stars button.on {
+  color: var(--gold);
+}
+.rv {
+  background: var(--card);
+  border: 1px solid var(--linha);
+  border-radius: 18px;
+  padding: 12px;
+  margin-top: 8px;
+  font-size: 13px;
+}
+.rv .nota {
+  color: var(--gold);
+}
+.rv small,
+.media small {
+  color: var(--mut);
+}
+.media small {
+  font-weight: 400;
+}
+.rv p {
+  margin-top: 4px;
+}
+textarea.search {
+  resize: none;
+  margin-top: 8px;
+}
+.box .sub {
+  margin: 8px 0 0;
+}
+.dica {
+  margin-top: 18px;
+}
+
+/* === 12. DADOS DE ENTREGA === */
+.f {
+  margin-bottom: 8px;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 84px;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.two .search {
+  margin: 0;
+}
+.chk {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: #d8d4c9;
+  margin-top: 6px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.chk input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--gold);
+  flex: none;
+  margin-top: 1px;
+}
+.priv {
+  font-size: 12px;
+  color: var(--mut);
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.lnk {
+  background: none;
+  border: 0;
+  color: var(--gold2);
+  text-decoration: underline;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+
+/* === 13. AVISO TEMPORÁRIO (toast) === */
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  transform: translate(-50%, -30px);
+  background: var(--ok);
+  color: #04210f;
+  padding: 11px 18px;
+  border-radius: 99px;
+  font-weight: 700;
+  font-size: 14px;
+  opacity: 0;
+  transition: 0.3s;
+  z-index: 30;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.on {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* === 14. ACESSIBILIDADE — contorno visível no foco do teclado === */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* === 15. CELULARES BEM ESTREITOS (até 359 px, ex.: iPhone SE 1ª geração) === */
+@media (max-width: 359px) {
+  .badge {
+    display: none; /* o "100% originais" já aparece na faixa de confiança */
+  }
+  .hero {
+    padding: 16px 14px 14px;
+  }
+  .hero img {
+    display: none;
+  }
+  .hero h1 {
+    font-size: 20px;
+  }
+  .hero .lead {
+    font-size: 12px;
+  }
+  .chip {
+    padding: 9px 8px;
+    font-size: 12.5px;
+  }
+  .card img {
+    width: 88px;
+  }
+  .buybar {
+    gap: 8px;
+  }
+  .buybar .qty {
+    gap: 8px;
+  }
+  .buybar .qty button {
+    width: 32px;
+    height: 32px;
+  }
+  .buybar .btn {
+    padding: 14px 12px;
+    font-size: 14px;
+  }
+}
+
+/* === 16. COMPUTADOR (telas largas) — fica por último para valer sobre o layout de celular === */
+@media (min-width: 900px) {
+  #app {
+    max-width: 1180px;
+    height: 100%;
+    margin: 0;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+  }
+  header {
+    padding: 18px 40px;
+  }
+  .logo {
+    font-size: 18px;
+  }
+  .badge {
+    font-size: 13px;
+  }
+  main {
+    padding: 24px 40px 40px;
+  }
+  .tab {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  #t2 {
+    max-width: 640px;
+  }
+  /* abertura mais larga e lista em 2 colunas */
+  .hero {
+    max-width: 760px;
+    margin: 4px auto 18px;
+    padding: 28px 40px 24px;
+    border-radius: 240px 240px 28px 28px;
+  }
+  .hero h1 {
+    font-size: 32px;
+  }
+  .trust {
+    font-size: 13px;
+    gap: 22px;
+  }
+  .sbox {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  .chips {
+    max-width: 520px;
+    margin: 14px auto 22px;
+  }
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--gold);
+  }
+  .card img {
+    width: 130px;
+  }
+  .card b {
+    font-size: 18px;
+  }
+  /* ficha centralizada */
+  #sheet {
+    left: 50%;
+    right: auto;
+    width: 560px;
+    max-width: 92%;
+    transform: translate(-50%, 100%);
+  }
+  #sheet.on {
+    transform: translate(-50%, 0);
+  }
+  nav {
+    justify-content: center;
+    gap: 24px;
+  }
+  nav button {
+    flex: none;
+    min-width: 150px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+  #toast {
+    top: 90px;
+  }
+}
