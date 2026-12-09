@@ -62,7 +62,8 @@
     <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin />
 
-    <link rel="stylesheet" href="css/estilo.css" />
+    <!-- Aparência ("?v=dev" é explicado no fim do arquivo) -->
+    <link rel="stylesheet" href="css/estilo.css?v=dev" />
   </head>
 
   <body>
@@ -118,10 +119,12 @@
       <div id="lb"><button id="lbx" aria-label="Fechar">✕</button><img alt="" /></div>
     </div>
 
-    <!-- Ordem importa: primeiro os dados (loja e produtos), depois o funcionamento, que liga o site. -->
-    <script src="js/loja.js"></script>
-    <script src="js/produtos.js"></script>
-    <script src="js/app.js"></script>
+    <!-- Ordem importa: primeiro os dados (loja e produtos), depois o funcionamento, que liga o site.
+         "?v=dev" vira o número da versão na hora de publicar: o navegador do cliente
+         baixa os arquivos novos em vez de usar uma cópia velha guardada. -->
+    <script src="js/loja.js?v=dev"></script>
+    <script src="js/produtos.js?v=dev"></script>
+    <script src="js/app.js?v=dev"></script>
 
     <!-- Contador de visitas (GoatCounter): só o dono vê os números, no painel
          https://arabianessence0.goatcounter.com. Não aparece nada para o cliente. -->

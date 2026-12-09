@@ -1,7 +1,9 @@
 # Arabian Essence: como o site está organizado
 
 Site do catálogo, publicado em https://welderborges321.github.io/Essencearabian0/
-Toda mudança que entra na branch `main` deste repositório vai para o ar sozinha em 1 ou 2 minutos.
+Toda mudança que entra na branch `main` é **verificada automaticamente** e, se estiver tudo certo,
+vai para o ar sozinha em 2 a 4 minutos. Se algo estiver errado, nada é publicado e o site continua
+na última versão boa (veja "Verificação automática" abaixo).
 
 ## Onde fica cada coisa
 
@@ -13,6 +15,7 @@ Toda mudança que entra na branch `main` deste repositório vai para o ar sozinh
 | Textos fixos (título, "Como comprar", rodapé)     | `index.html`                  |
 | Cores, fontes, tamanhos, espaçamentos             | `css/estilo.css`              |
 | Funcionamento (carrinho, busca, pedido)           | `js/app.js` (não precisa mexer) |
+| Verificação e publicação automáticas              | `ferramentas/` e `.github/workflows/publicar.yml` |
 
 Pastas:
 
@@ -38,6 +41,26 @@ Pastas:
    Em `imagem` vai só o nome da foto, sem `.webp`: `imagem: "khamrah"`.
 
 Os campos estão explicados no começo de `js/produtos.js`. Campo vazio `""` não aparece no site.
+
+## Verificação automática (antes de publicar)
+
+A cada mudança, o GitHub roda três etapas (aba **Actions** do repositório):
+
+1. **Conferir produtos**: ids repetidos, preço com vírgula, categoria errada, foto que não existe,
+   vírgula ou aspa faltando. A mensagem diz qual produto e o que corrigir.
+   Quando falta uma vírgula, o erro aponta a linha **de baixo** da que está errada.
+2. **Montar o site**: põe o número da versão nos arquivos (o navegador do cliente não fica com
+   cópia velha), cria uma página para cada perfume (`perfume/asad.html` etc.) com os dados que o
+   Google lê (nome, marca, preço, foto), e o mapa do site (`sitemap.xml`).
+3. **Testar num navegador de verdade**, no celular e no computador: lista, filtros, busca, todas as
+   fichas e fotos, carrinho, frete, pedido pelo WhatsApp e as páginas de cada perfume.
+
+Se tudo passar, aparece ✓ verde e o site é publicado. Se falhar, aparece ✗ vermelho, o site no ar
+**não muda**, e você recebe um e-mail do GitHub. Clique no ✗ para ver a mensagem.
+
+As páginas de cada perfume são geradas sozinhas a partir de `js/produtos.js`: não existe arquivo
+para editar. O botão "Comprar no catálogo" delas abre o catálogo já com a ficha do perfume
+(endereço `?perfume=asad`), o que também serve para mandar o link de um perfume pelo WhatsApp.
 
 ## Cuidados
 

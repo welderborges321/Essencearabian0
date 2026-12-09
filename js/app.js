@@ -49,6 +49,13 @@ const miniatura = (nome) => (ehArquivoLocal(nome) ? `fotos/mini/${nome}.webp` : 
 const PRODUTO_POR_ID = new Map(produtos.map((p) => [p.id, p]));
 const produto = (id) => PRODUTO_POR_ID.get(id);
 
+/** Nome do perfume em formato de endereço: "Club de Nuit Intense Man" -> "club-de-nuit-intense-man".
+    Usado nas páginas de cada perfume (perfume/....html) e no link ?perfume=... que abre a ficha. */
+const slug = (nome) =>
+  normaliza(nome)
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
 const marcaVolume = (p) => [p.marca, p.volume].filter(Boolean).join(" · ");
 
 const linkWhatsApp = (texto) => `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(texto)}`;
@@ -807,6 +814,11 @@ function iniciar() {
   renderAvaliacoes();
   renderChips();
   renderLista();
+
+  // link direto para um perfume (ex.: ?perfume=asad, usado pelas páginas de cada perfume): abre a ficha
+  const pedido = new URLSearchParams(location.search).get("perfume");
+  const escolhido = pedido && produtos.find((p) => slug(p.nome) === pedido);
+  if (escolhido) abrirGaveta(escolhido.id);
 }
 
 iniciar();

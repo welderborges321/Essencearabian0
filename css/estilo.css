@@ -8,8 +8,9 @@
      4  Abertura em arco e faixa     12 Dados de entrega
      5  Busca e filtros              13 Aviso temporário (toast)
      6  Lista de perfumes            14 Acessibilidade
-     7  Títulos e botões             15 Celulares bem estreitos
-     8  Menu inferior                16 Computador (telas largas)
+     7  Títulos e botões             15a Página de cada perfume
+     8  Menu inferior                15 Celulares bem estreitos
+                                     16 Computador (telas largas)
 
    Para trocar uma cor do site inteiro, mude as variáveis da seção 2.
    ===================================================================== */
@@ -92,7 +93,6 @@ main {
   flex: 1;
   overflow-y: auto;
   padding: 14px 16px 24px;
-  -webkit-overflow-scrolling: touch;
 }
 .tab {
   display: none;
@@ -633,7 +633,8 @@ nav button.on {
   letter-spacing: 0.16em;
   font-size: 11px;
 }
-.ttl h3 {
+.ttl h3,
+.ttl h1 {
   font-family: Cinzel, serif;
   font-size: 28px;
   font-weight: 600;
@@ -987,6 +988,17 @@ textarea.search {
 :focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+/* === 15a. PÁGINA DE CADA PERFUME (perfume/....html, gerada na hora de publicar) === */
+a.logo {
+  text-decoration: none;
+}
+.pagina-perfume .sl {
+  cursor: default;
+}
+.pagina-perfume .btn {
+  margin-top: 12px;
 }
 
 /* === 15. CELULARES BEM ESTREITOS (até 359 px, ex.: iPhone SE 1ª geração) === */
