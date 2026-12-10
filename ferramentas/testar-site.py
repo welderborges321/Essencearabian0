@@ -66,7 +66,7 @@ async def testar(navegador, nome, opcoes, base):
     pg.on("response", lambda r: r.status >= 400 and quebrados.append(f"{r.status} {r.url}"))
 
     await pg.goto(base, wait_until="networkidle")
-    produtos = await pg.evaluate("produtos.map(p => ({id: p.id, nome: p.nome, preco: p.preco, categoria: p.categoria}))")
+    produtos = await pg.evaluate("produtos.map(p => ({id: p.id, nome: p.nome, preco: p.preco, categoria: p.categoria, intensidade: p.intensidade || null}))")
     confere(len(produtos) > 0, f"{len(produtos)} produtos carregados")
     confere(await pg.locator("#grid .card").count() == len(produtos), "um card para cada produto")
 
@@ -101,6 +101,10 @@ async def testar(navegador, nome, opcoes, base):
         preco = (await pg.locator("#tt").inner_text()).replace("\xa0", " ")
         confere(aberta and fotos and all(fotos), f"ficha {p['nome']}: abre e fotos carregam")
         confere(f"{p['preco']:.2f}".replace(".", ",") in preco, f"ficha {p['nome']}: preço no botão ({preco})")
+        if p["intensidade"]:
+            esperadas = sum(p["intensidade"].values())
+            acesas = await pg.locator("#sheet .izb i.on").count()
+            confere(acesas == esperadas, f"ficha {p['nome']}: gráfico de intensidade ({acesas} barrinhas)")
         await pg.locator("#bx").click()
         await pg.wait_for_timeout(400)
     confere(await pg.locator("#sheet.on").count() == 0, "fichas fecham")

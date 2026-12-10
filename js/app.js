@@ -178,6 +178,24 @@ function ligarCatalogo() {
 /* ---------- 5. GAVETA DO PERFUME (detalhes, galeria de fotos, quantidade) ---------- */
 const LEGENDAS = ["Apresentação", "Notas olfativas"];
 
+/** Gráfico de intensidade da ficha: uma linha de 5 barrinhas para doçura, rastro e duração (valores 1 a 5). */
+const ESCALAS = [
+  ["docura", "Doçura", ["Pouco doce", "Levemente doce", "Doce na medida", "Doce", "Muito doce"]],
+  ["rastro", "Rastro", ["Suave", "Moderado", "Moderado a forte", "Forte", "Muito forte"]],
+  ["duracao", "Duração", ["Até 4 h", "4 a 6 h", "5 a 7 h", "6 a 8 h", "7 h ou mais"]],
+];
+function graficoIntensidade(v) {
+  if (!v) return "";
+  const linhas = ESCALAS.filter(([chave]) => Number.isInteger(v[chave]) && v[chave] >= 1 && v[chave] <= 5)
+    .map(([chave, rotulo, nomes]) => {
+      const n = v[chave];
+      const barras = [1, 2, 3, 4, 5].map((k) => `<i class="${k <= n ? "on" : ""}"></i>`).join("");
+      return `<div class="iz" role="img" aria-label="${rotulo}: ${n} de 5, ${nomes[n - 1]}"><span>${rotulo}</span><span class="izb" aria-hidden="true">${barras}</span><em>${nomes[n - 1]}</em></div>`;
+    })
+    .join("");
+  return linhas ? secao("Intensidade", `<div class="izg">${linhas}</div>`) : "";
+}
+
 const secao = (titulo, conteudo) => `<div class="sec"><h4>${titulo}</h4>${conteudo}</div>`;
 
 /** Monta o HTML da gaveta. fotos = lista de imagens (src) da galeria. */
@@ -210,6 +228,7 @@ function gavetaHTML(p, fotos) {
         `<div class="pyr"><div><b>Notas de topo</b>${esc(p.notasTopo)}</div><div><b>Notas de coração</b>${esc(p.notasCoracao)}</div><div><b>Notas de fundo</b>${esc(p.notasFundo)}</div></div>`,
       )
     : "";
+  const intensidade = graficoIntensidade(p.intensidade);
   const ocasioes = p.ocasioesUso ? secao("Ocasiões de uso", `<p class="info">${esc(p.ocasioesUso)}</p>`) : "";
   const fixacao = p.fixacaoProjecao
     ? secao(
@@ -225,6 +244,7 @@ function gavetaHTML(p, fotos) {
   <div class="ttl"><div><small>${esc(marcaVolume(p))}</small><h3>${esc(p.nome)}</h3></div><span class="price">${brl(p.preco)}</span></div>
   ${p.descricao ? `<p class="desc">${esc(p.descricao)}</p>` : ""}
   ${notas}
+  ${intensidade}
   ${piramide}
   ${ocasioes}
   ${fixacao}

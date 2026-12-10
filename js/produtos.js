@@ -17,6 +17,10 @@
    notasPrincipais = notas separadas por vírgula (as 3 primeiras aparecem na lista).
    notasTopo / notasCoracao / notasFundo = pirâmide olfativa (opcional; só aparece se notasTopo tiver texto).
    ocasioesUso e fixacaoProjecao = frases curtas.
+   intensidade = gráfico de barrinhas da ficha, cada item de 1 a 5 (opcional; item que faltar não aparece):
+                 docura  1 pouco doce · 2 levemente doce · 3 doce na medida · 4 doce · 5 muito doce
+                 rastro  1 suave, perto da pele · 2 moderado · 3 moderado a forte · 4 forte · 5 muito forte
+                 duracao 1 até 4 h · 2 de 4 a 6 h · 3 de 5 a 7 h · 4 de 6 a 8 h · 5 7 h ou mais
    descricao   = texto curto (1 ou 2 frases) que aparece abaixo do nome na ficha.
    Campos vazios "" simplesmente não aparecem no site.
    ===================================================================== */
@@ -36,6 +40,7 @@ const produtos = [
     notasFundo: "Baunilha, Âmbar, Madeiras secas, Benjoim, Láudano",
     ocasioesUso: "Mais indicado para a noite e para o clima frio (inverno e outono)",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 3, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Picante e adocicado: a pimenta aparece logo de cara e, com o passar das horas, o perfume fica mais doce e amadeirado, com baunilha e âmbar. Para quem quer um perfume marcante, que é notado de longe.",
   },
   {
@@ -53,6 +58,7 @@ const produtos = [
     notasFundo: "Sândalo, Almíscar, Benjoim",
     ocasioesUso: "Versátil: funciona do dia à noite",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 2, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Limpo, cremoso e elegante: começa com especiarias e cítricos e termina macio, com sândalo, coco e almíscar. Fácil de usar, vai bem do trabalho ao jantar.",
   },
   {
@@ -70,6 +76,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Ideal para o dia · primavera e verão",
     fixacaoProjecao: "Dura de 4 a 6 h · Rastro moderado",
+    intensidade: { docura: 2, rastro: 2, duracao: 2 }, // 1 a 5
     descricao: "Fresco e alegre, com cítricos e hortelã e um fundo levemente doce de baunilha. Ótimo para o calor e para o dia a dia.",
   },
   {
@@ -87,6 +94,7 @@ const produtos = [
     notasFundo: "Baunilha, Caramelo, Âmbar, Almíscar",
     ocasioesUso: "Versátil: dia ou noite",
     fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
+    intensidade: { docura: 5, rastro: 4, duracao: 3 }, // 1 a 5
     descricao: "Cheiro de doce: morango, marshmallow e caramelo com um toque floral. Para quem ama perfumes adocicados e quer deixar um rastro gostoso por onde passa.",
   },
   {
@@ -104,6 +112,7 @@ const produtos = [
     notasFundo: "Baunilha bourbon, Âmbar, Vetiver",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro moderado a forte",
+    intensidade: { docura: 4, rastro: 3, duracao: 4 }, // 1 a 5
     descricao: "Mais doce e aconchegante que o Asad tradicional, com cacau, baunilha e um toque de lavanda. Perfeito para a noite e para os dias frios.",
   },
   {
@@ -122,6 +131,7 @@ const produtos = [
     notasFundo: "Pralinê, Sândalo, Âmbar",
     ocasioesUso: "Versátil: dia a dia, trabalho, encontros casuais e saídas noturnas",
     fixacaoProjecao: "Eau de Parfum · perfil frutado floral, adocicado e cremoso · tamanho de bolsa",
+    intensidade: { docura: 4, rastro: 2, duracao: 3 }, // 1 a 5
     descricao: "Frutado e cremoso: começa com lichia doce, fica floral e delicado com a íris e termina com cheiro de pralinê. Pequeno, cabe na bolsa e vai com você o dia todo.",
   },
   {
@@ -139,6 +149,7 @@ const produtos = [
     notasFundo: "Baunilha, Patchouli, Âmbar",
     ocasioesUso: "Dia a dia e encontros · combina mais com noites e dias frios",
     fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    intensidade: { docura: 5, rastro: 1, duracao: 1 }, // 1 a 5
     descricao: "Cheiro de cereja e morango com um fundo doce de cacau e baunilha. Um body splash marcante, mais leve que um perfume, para usar no dia a dia.",
   },
   {
@@ -156,6 +167,7 @@ const produtos = [
     notasFundo: "Baunilha, Almíscar, Cashmeran",
     ocasioesUso: "Dia a dia, praia e passeios · ideal para primavera e verão",
     fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    intensidade: { docura: 4, rastro: 1, duracao: 1 }, // 1 a 5
     descricao: "Tropical e refrescante: manga, coco e maracujá com flores e baunilha. Ótimo para usar depois do banho e reaplicar ao longo do dia.",
   },
   {
@@ -173,6 +185,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: dia a dia, trabalho e passeios",
     fixacaoProjecao: "Dura de 2 a 4 h · Body splash: mais leve que o perfume, ideal para reaplicar ao longo do dia",
+    intensidade: { docura: 4, rastro: 1, duracao: 1 }, // 1 a 5
     descricao: "O cheiro doce e frutado do famoso Yara em versão body splash: frutas tropicais, baunilha e almíscar. Delicado e fácil de usar todo dia.",
   },
   {
@@ -190,6 +203,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: dia ou noite · mais indicado para outono e inverno",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 3, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Floral e luminoso: flor de laranjeira e jasmim com um toque cítrico de bergamota, sobre um fundo de baunilha, lavanda e âmbar. Elegante e feminino, com rastro forte.",
   },
   {
@@ -207,6 +221,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Versátil: dia ou noite, em qualquer estação",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 4, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Floral e frutado: pêssego e flores brancas, como flor de laranjeira e tuberosa, com um toque de pimenta rosa e um fundo doce de pralinê e âmbar. Sofisticado e marcante, para homens e mulheres.",
   },
   {
@@ -224,6 +239,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 2, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Amadeirado e envolvente: cedro, sândalo e carvalho com notas de conhaque e whisky e um toque de açafrão. Sofisticado e marcante, ideal para a noite e os dias frios.",
   },
   {
@@ -241,6 +257,7 @@ const produtos = [
     notasFundo: "Almíscar, Âmbar cinza, Patchouli, Baunilha",
     ocasioesUso: "Versátil: dia ou noite, em qualquer estação · no calor forte, use menos borrifadas",
     fixacaoProjecao: "Dura de 7 a 9 h · Rastro forte",
+    intensidade: { docura: 1, rastro: 4, duracao: 5 }, // 1 a 5
     descricao: "Cítrico, frutado e defumado: abre com limão e abacaxi bem marcantes e, com o tempo, fica amadeirado com bétula defumada, almíscar e um toque de baunilha. Um clássico masculino muito elogiado, que chama atenção por onde passa.",
   },
   {
@@ -258,6 +275,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Dura de 7 a 9 h · Rastro forte",
+    intensidade: { docura: 4, rastro: 4, duracao: 5 }, // 1 a 5
     descricao: "Doce e especiado: canela e cardamomo aquecem a saída, com pralinê e baunilha bem cremosos e um toque de flor de laranjeira. Aconchegante e marcante, ideal para a noite e os dias frios.",
   },
   {
@@ -275,6 +293,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
+    intensidade: { docura: 4, rastro: 4, duracao: 3 }, // 1 a 5
     descricao: "Floral e adocicado: flor de laranjeira e jasmim com um toque de pimenta rosa, sobre um fundo de baunilha, cacau e fava tonka. Feminino e envolvente.",
   },
   {
@@ -292,6 +311,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para o dia · primavera e verão",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 3, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Floral e luminoso: orquídea, jasmim e flor de maracujá com um frescor de orvalho, sobre um fundo de baunilha e madeiras ambaradas. Delicado e feminino, levemente doce e atalcado.",
   },
   {
@@ -309,6 +329,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para o dia · primavera e verão",
     fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
+    intensidade: { docura: 2, rastro: 4, duracao: 3 }, // 1 a 5
     descricao: "Fresco e aromático: maçã e bergamota na saída, lavanda e gengibre no meio e um fundo amadeirado de cedro e fava tonka. Limpo e versátil, ótimo para o dia a dia e o trabalho.",
   },
   {
@@ -326,6 +347,7 @@ const produtos = [
     notasFundo: "",
     ocasioesUso: "Mais indicado para a noite · outono e inverno",
     fixacaoProjecao: "Dura de 6 a 8 h · Rastro forte",
+    intensidade: { docura: 5, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Doce e envolvente: baunilha com cacau e açúcar, um toque de bagas vermelhas e um fundo quente de fava tonka e almíscar. Lembra sobremesa de chocolate. Para quem gosta de perfume doce e marcante, que é notado.",
   },
 ];

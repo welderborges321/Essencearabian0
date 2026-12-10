@@ -34,6 +34,14 @@ const slugs = new Map();
   if (!CATEGORIAS.includes(p.categoria)) erros.push(`${quem}: categoria precisa ser ${CATEGORIAS.join(", ")} (está "${p.categoria}")`);
   if (p.peso !== undefined && !(typeof p.peso === "number" && p.peso > 0)) erros.push(`${quem}: peso precisa ser um número em gramas, ex.: peso: 150`);
   for (const t of TEXTOS) if (p[t] !== undefined && typeof p[t] !== "string") erros.push(`${quem}: ${t} precisa estar entre aspas "..."`);
+  if (p.intensidade !== undefined) {
+    if (!p.intensidade || typeof p.intensidade !== "object") erros.push(`${quem}: intensidade precisa ser assim: { docura: 3, rastro: 4, duracao: 4 }`);
+    else
+      for (const [chave, n] of Object.entries(p.intensidade)) {
+        if (!["docura", "rastro", "duracao"].includes(chave)) erros.push(`${quem}: intensidade só aceita docura, rastro e duracao (está "${chave}")`);
+        else if (!(Number.isInteger(n) && n >= 1 && n <= 5)) erros.push(`${quem}: intensidade.${chave} precisa ser um número de 1 a 5`);
+      }
+  }
   if (!p.imagem) erros.push(`${quem}: falta a imagem`);
   const confere = (nome, arquivo) => {
     if (ehArquivoLocal(nome) && !existsSync(RAIZ + arquivo)) erros.push(`${quem}: a foto ${arquivo} não existe (o nome é igual ao do arquivo, sem .webp?)`);
