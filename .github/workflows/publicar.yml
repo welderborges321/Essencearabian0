@@ -1,0 +1,65 @@
+# Verifica o site e, se estiver tudo certo, publica no GitHub Pages.
+#  - Em cada PR: só verifica (aparece como ✓ ou ✗ no PR).
+#  - Em cada mudança na main: verifica e publica. Se a verificação falhar, NADA é publicado
+#    e o site no ar continua na última versão boa.
+# Para funcionar, em Settings > Pages > "Build and deployment" > Source escolha "GitHub Actions".
+name: Verificar e publicar
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: Verificar o site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Conferir produtos (preços, ids, categorias, fotos)
+        run: node ferramentas/verificar-produtos.mjs
+
+      - name: Montar o site (versão nos arquivos, página de cada perfume, sitemap)
+        run: node ferramentas/gerar-site.mjs _site "${GITHUB_SHA::7}"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Testar o site num navegador (celular e computador)
+        run: |
+          pip install --quiet playwright
+          python ferramentas/testar-site.py _site
+
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: _site
+
+  publicar:
+    name: Publicar no GitHub Pages
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: verificar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
