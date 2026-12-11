@@ -6,8 +6,13 @@
 
 /* ---------- 1. DADOS DA LOJA ---------- */
 const NOME_LOJA = "Arabian Essence";
-const WHATSAPP_NUMERO = "5541998498370"; // só números: 55 + DDD + número com 9 dígitos
+const WHATSAPP_NUMERO = "5541992172122"; // só números: 55 + DDD + número com 9 dígitos
 const INSTAGRAM_USUARIO = "arabianessence01"; // sem o @
+
+/* De onde veio o cliente: links com ?ref=nome (ex.: ?ref=story-nebras) ficam guardados por 7 dias
+   no aparelho dele. O contador mostra a origem de cada visita e de cada pedido, e a mensagem do
+   pedido no WhatsApp termina com "Ref: story-nebras". Para tirar essa linha da mensagem, use false. */
+const ORIGEM_NA_MENSAGEM = true;
 
 /* ---------- 2. FRETE (ajuste os valores à sua realidade) ----------
    O app estima o frete pela região do CEP, saindo de Foz do Iguaçu. n = região, v = valor em reais, p = prazo. */

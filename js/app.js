@@ -71,6 +71,39 @@ function registrar(evento) {
   }
 }
 
+/** De onde o cliente veio: o ?ref=... do link (ou o código do anúncio da Meta) (ex.: ?ref=story-nebras). Fica guardado 7 dias no
+    aparelho, para contar o pedido mesmo se a pessoa voltar depois sem o link. Vazio = sem origem. */
+const CHAVE_ORIGEM = "ae_origem";
+const ORIGEM_DIAS = 7;
+const origemVisita = (() => {
+  const limpa = (t) => normaliza(String(t || "")).replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  try {
+    // ?ref=... (links feitos por nós); senão, os códigos que a Meta põe sozinha nos links:
+    // anúncio pago traz utm_campaign (vira "anuncio-fb" / "anuncio-ig"); link da bio traz utm_source=ig.
+    const q = new URLSearchParams(location.search);
+    const utm = q.get("utm_campaign") ? "anuncio-" + (q.get("utm_source") || "meta") : [q.get("utm_source"), q.get("utm_content")].filter(Boolean).join("-");
+    const daUrl = limpa(q.get("ref") || utm);
+    if (daUrl) {
+      localStorage.setItem(CHAVE_ORIGEM, JSON.stringify({ ref: daUrl, em: Date.now() }));
+      return daUrl;
+    }
+    const salva = JSON.parse(localStorage.getItem(CHAVE_ORIGEM) || "null");
+    if (salva && Date.now() - salva.em < ORIGEM_DIAS * 864e5) return limpa(salva.ref);
+  } catch {
+    /* sem armazenamento no aparelho: segue sem origem */
+  }
+  return "";
+})();
+
+/** Registra a ação também com a origem, ex.: "Origem story-nebras: pedido WhatsApp". */
+function registrarComOrigem(acao) {
+  registrar(`Origem ${origemVisita || "sem link"}: ${acao}`);
+}
+
+/** Linha final da mensagem do WhatsApp com a origem (some se não houver origem ou se desligado). */
+const linhaOrigem = () =>
+  origemVisita && typeof ORIGEM_NA_MENSAGEM !== "undefined" && ORIGEM_NA_MENSAGEM ? `\n\nRef: ${origemVisita}` : "";
+
 /* ---------- 2. ESTADO (o que o app guarda enquanto está aberto) ---------- */
 const QTD_MAX = 20; // limite de unidades por perfume
 const TOAST_MS = 2600; // tempo que o aviso fica na tela
@@ -513,7 +546,7 @@ function resumoPedido() {
     `📍 Entrega: ${dados.rua}, ${dados.numero}${complemento} - ${dados.bairro} - ${dados.cidade}`,
     "",
     `Pedido feito pelo app ${NOME_LOJA}.`,
-  ].join("\n");
+  ].join("\n") + linhaOrigem();
 }
 
 /** Copia texto para a área de transferência. Devolve true se deu certo. */
@@ -541,17 +574,25 @@ async function copiar(texto) {
    pessoa chega pelo link da bio) e vários celulares bloqueiam janelas novas, e o botão não fazia nada. */
 const abrirLink = (url) => location.assign(url);
 
+/** Conta o pedido por perfume ("Pedido: Nebras") e por origem ("Origem story-nebras: pedido WhatsApp"). */
+function registrarPedido(canal) {
+  estado.carrinho.forEach((i) => registrar("Pedido: " + produto(i.id).nome));
+  registrarComOrigem("pedido " + canal);
+}
+
 /** WhatsApp: abre a conversa com o pedido pronto. Também copia o texto, por garantia. */
 function finalizarNoWhatsApp() {
   const texto = resumoPedido();
   copiar(texto);
   registrar("Pedido pelo WhatsApp");
+  registrarPedido("WhatsApp");
   abrirLink(linkWhatsApp(texto));
 }
 
 /** Direct: o Instagram não aceita texto pronto no link, então copia o pedido, avisa e abre o Direct. */
 async function finalizarNoDirect() {
   registrar("Pedido pelo Direct");
+  registrarPedido("Direct");
   const ok = await copiar(resumoPedido());
   toast(ok ? "Pedido copiado! Cole no Direct ✅" : "Copie o pedido e envie no Direct");
   setTimeout(() => abrirLink(LINK_INSTAGRAM), 900);
@@ -807,10 +848,17 @@ function ligarTeclado() {
 function iniciar() {
   // textos e links da loja
   $("loja").textContent = NOME_LOJA;
-  $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda.");
+  $("aw").href = linkWhatsApp("Olá! Vim pelo app e gostaria de ajuda." + linhaOrigem());
   $("ai").href = LINK_INSTAGRAM;
-  $("aw").addEventListener("click", () => registrar("Atendimento: WhatsApp"));
-  $("ai").addEventListener("click", () => registrar("Atendimento: Direct"));
+  $("aw").addEventListener("click", () => {
+    registrar("Atendimento: WhatsApp");
+    registrarComOrigem("conversa WhatsApp");
+  });
+  $("ai").addEventListener("click", () => {
+    registrar("Atendimento: Direct");
+    registrarComOrigem("conversa Direct");
+  });
+  if (origemVisita) registrarComOrigem("visita");
   // faixa de confiança: o valor do frete grátis vem da configuração
   if (FRETE_GRATIS_ACIMA < 999999) $("trustFrete").textContent = `✓ Frete grátis acima de ${brl(FRETE_GRATIS_ACIMA).replace(",00", "")}`;
   else $("trustFrete").remove();
