@@ -83,3 +83,16 @@ Os eventos são enviados pela função `registrar()` em `js/app.js`.
 `index.html` carrega, nesta ordem: `css/estilo.css`, `js/loja.js`, `js/produtos.js` e por último `js/app.js`,
 que monta a lista, a ficha e o carrinho a partir dos dados. Não existe servidor nem banco de dados:
 o carrinho e os dados de entrega ficam só no celular do cliente.
+
+## Saber de onde vêm as visitas e os pedidos
+
+Use links com `?ref=` no Instagram (um nome curto por post, sem acento):
+
+- Bio: `https://welderborges321.github.io/Essencearabian0/?ref=bio`
+- Story de um perfume (abre direto a ficha): `https://welderborges321.github.io/Essencearabian0/?perfume=nebras&ref=story-nebras`
+
+O site guarda a origem por 7 dias no celular do cliente. No painel do contador
+(https://arabianessence0.goatcounter.com) aparecem eventos como `Origem story-nebras: visita`,
+`Origem story-nebras: pedido WhatsApp` e `Pedido: Nebras`. Anúncios da Meta viram `anuncio-fb` /
+`anuncio-ig` sozinhos. A mensagem do pedido no WhatsApp termina com `Ref: story-nebras`
+(para tirar, `ORIGEM_NA_MENSAGEM = false` em `js/loja.js`).

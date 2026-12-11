@@ -158,6 +158,51 @@ async def testar(navegador, nome, opcoes, base):
     await ctx.close()
 
 
+async def testar_origem(navegador, base):
+    """Link com ?ref=...: a origem vai para o contador e para o fim da mensagem do WhatsApp."""
+    print("\n[origem do cliente]")
+    ctx = await navegador.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
+    saidas = await preparar(ctx, base)
+    ev = []  # eventos do contador (guardados aqui fora: a página some ao abrir o WhatsApp)
+    await ctx.expose_function("anotarEvento", lambda caminho: ev.append(caminho))
+    await ctx.add_init_script("window.goatcounter={count:(v)=>window.anotarEvento(v.path)};")
+    pg = await ctx.new_page()
+    erros = []
+    pg.on("pageerror", lambda e: erros.append(str(e)))
+    await pg.goto(base + "?ref=Story%20Nebras!", wait_until="networkidle")
+    await pg.wait_for_timeout(300)
+    confere("Origem story-nebras: visita" in ev, "visita com ?ref= é contada com a origem (nome limpo)")
+    # volta sem o link: a origem continua guardada no aparelho
+    await pg.goto(base, wait_until="networkidle")
+    await pg.locator("#grid .card").first.click()
+    await pg.wait_for_timeout(400)
+    nome = await pg.locator("#sheet.on h3").inner_text()
+    confere(f"Ficha: {nome}" in ev, "ficha aberta é contada")
+    await pg.locator("#ba").click()
+    await pg.wait_for_timeout(450)
+    await pg.locator('nav button[data-t="3"]').click()
+    await pg.fill("#cep", "80010-000")
+    await pg.press("#cep", "Enter")
+    await pg.wait_for_timeout(800)
+    await pg.fill("#d_nome", "Cliente Teste")
+    await pg.fill("#d_numero", "100")
+    ev.clear()
+    await pg.locator('#t3 [data-a="wa"]').click()
+    await pg.wait_for_timeout(800)
+    whats = [u for u in saidas if "wa.me" in u]
+    pedido = urllib.parse.unquote(whats[-1]) if whats else ""
+    confere(pedido.rstrip().endswith("Ref: story-nebras"), "mensagem do WhatsApp termina com a origem")
+    confere("Origem story-nebras: pedido WhatsApp" in ev, "pedido contado com a origem")
+    confere(f"Pedido: {nome}" in ev, "pedido contado por perfume")
+    # anúncio da Meta (o link chega com utm_campaign): origem "anuncio-fb"
+    ev.clear()
+    await pg.goto(base + "?utm_source=FB&utm_medium=paid&utm_campaign=120251241110710453", wait_until="networkidle")
+    await pg.wait_for_timeout(300)
+    confere("Origem anuncio-fb: visita" in ev, "visita de anúncio da Meta vira origem anuncio-fb")
+    confere(not erros, f"sem erros de JavaScript {erros or ''}")
+    await ctx.close()
+
+
 async def main():
     base = servidor()
     async with async_playwright() as p:
@@ -165,6 +210,7 @@ async def main():
         navegador = await p.chromium.launch(executable_path=chrome if os.path.exists(chrome) else None, args=["--no-sandbox"])
         await testar(navegador, "celular", dict(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True), base)
         await testar(navegador, "computador", dict(viewport={"width": 1366, "height": 800}), base)
+        await testar_origem(navegador, base)
         await navegador.close()
     if falhas:
         print(f"\n❌ {len(falhas)} falha(s). O site NÃO deve ser publicado assim.")
