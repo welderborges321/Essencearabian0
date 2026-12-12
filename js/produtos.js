@@ -350,4 +350,22 @@ const produtos = [
     intensidade: { docura: 5, rastro: 4, duracao: 4 }, // 1 a 5
     descricao: "Doce e envolvente: baunilha com cacau e açúcar, um toque de bagas vermelhas e um fundo quente de fava tonka e almíscar. Lembra sobremesa de chocolate. Para quem gosta de perfume doce e marcante, que é notado.",
   },
+  {
+    id: 19,
+    nome: "9am Dive",
+    marca: "Afnan",
+    volume: "100 ml",
+    preco: 249.9,
+    categoria: "Unissex",
+    imagem: "nineAmDive",
+    imagemNotas: "nineAmDiveNotas",
+    notasPrincipais: "Limão, Maçã, Hortelã, Flor de gengibre, Groselha preta, Cedro",
+    notasTopo: "",
+    notasCoracao: "",
+    notasFundo: "",
+    ocasioesUso: "Mais indicado para o dia · primavera e verão",
+    fixacaoProjecao: "Dura de 5 a 7 h · Rastro forte",
+    intensidade: { docura: 2, rastro: 4, duracao: 3 }, // 1 a 5
+    descricao: "Fresco e frutado: limão, maçã verde e hortelã na saída, um toque de groselha preta e flor de gengibre e um fundo amadeirado de cedro. Limpo e energizante, ótimo para o calor e o dia a dia.",
+  },
 ];
